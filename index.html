@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TeamFlow — Workforce Management Made Simple</title>
+<meta name="description" content="TeamFlow helps businesses schedule employees, track hours and distance, manage contractors, and approve timesheets — all from one mobile app. Free plan available.">
+<meta name="keywords" content="workforce management app, employee scheduling software, timesheet tracking app, contractor management, staff scheduling, employee hours tracking, site manager app, shift scheduling, team management">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#1B3A5C">
+<link rel="canonical" href="https://teamflowapp.com/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://teamflowapp.com/">
+<meta property="og:title" content="TeamFlow — Workforce Management Made Simple">
+<meta property="og:description" content="Schedule teams, track hours, manage contractors — all from your phone.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"TeamFlow","applicationCategory":"BusinessApplication","operatingSystem":"Android, iOS","description":"Workforce management app for scheduling, timesheet tracking, and contractor management.","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"contactPoint":{"@type":"ContactPoint","email":"teamflowwms@gmail.com"}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#1B3A5C;--navy2:#0d2340;--blue:#3B82F6;--blue2:#2563EB;
+  --ice:#F0F5FB;--white:#fff;--gray:#64748B;--border:#E2E8F0;
+  --green:#10B981;--text:#0F172A;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;color:var(--text);background:var(--white);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,h5{font-family:'Plus Jakarta Sans',sans-serif;line-height:1.15}
+a{text-decoration:none;color:inherit}
+.container{max-width:1160px;margin:0 auto;padding:0 28px}
+
+/* ═══ NAV ═══════════════════════════════════════════ */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;padding:0;transition:all .3s}
+nav.scrolled{background:rgba(255,255,255,.97);backdrop-filter:blur(16px);box-shadow:0 1px 0 var(--border)}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;height:68px}
+.logo{display:flex;align-items:center;gap:10px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:1.25rem;color:var(--white);transition:color .3s}
+nav.scrolled .logo{color:var(--navy)}
+.logo-mark{width:36px;height:36px;background:var(--navy);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:900;color:#fff;flex-shrink:0;transition:background .3s}
+nav.scrolled .logo-mark{background:var(--navy)}
+.nav-links{display:flex;align-items:center;gap:32px;list-style:none}
+.nav-links a{font-size:.875rem;font-weight:500;color:rgba(255,255,255,.75);transition:color .3s}
+nav.scrolled .nav-links a{color:var(--gray)}
+.nav-links a:hover,.nav-links a:hover{color:#fff}
+nav.scrolled .nav-links a:hover{color:var(--navy)}
+.nav-cta{padding:10px 22px;background:#fff;color:var(--navy);border-radius:10px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:.875rem;transition:all .2s}
+nav.scrolled .nav-cta{background:var(--blue);color:#fff}
+.nav-cta:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(0,0,0,.15)}
+.hamburger{display:none;cursor:pointer;flex-direction:column;gap:5px;padding:4px}
+.hamburger span{display:block;width:22px;height:2px;background:var(--white);border-radius:2px;transition:all .3s}
+nav.scrolled .hamburger span{background:var(--navy)}
+
+/* ═══ HERO ═══════════════════════════════════════════ */
+.hero{min-height:100vh;background:linear-gradient(155deg,#080f1a 0%,#0f2035 35%,#1B3A5C 70%,#1e4a78 100%);display:flex;align-items:center;padding:100px 0 60px;overflow:hidden;position:relative}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 70% 50%,rgba(59,130,246,.08) 0%,transparent 70%)}
+.hero-inner{display:grid;grid-template-columns:1fr 480px;gap:64px;align-items:center;position:relative}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:100px;padding:6px 14px 6px 8px;margin-bottom:28px}
+.pulse{width:8px;height:8px;background:var(--green);border-radius:50%;animation:p 2s infinite}
+@keyframes p{0%,100%{box-shadow:0 0 0 0 rgba(16,185,129,.4)}50%{box-shadow:0 0 0 5px rgba(16,185,129,0)}}
+.hero-badge span{font-size:.75rem;font-weight:600;color:rgba(255,255,255,.85)}
+.hero h1{font-size:clamp(2.6rem,5vw,3.8rem);font-weight:900;color:#fff;letter-spacing:-.035em;margin-bottom:22px;line-height:1.08}
+.hero h1 em{font-style:italic;color:#60A5FA}
+.hero-desc{font-size:1.1rem;color:rgba(255,255,255,.6);line-height:1.8;margin-bottom:38px;max-width:480px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:22px}
+.btn-store{display:inline-flex;align-items:center;gap:11px;padding:13px 22px;border-radius:13px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:.875rem;transition:all .25s;border:1.5px solid rgba(255,255,255,.25);color:#fff;background:rgba(255,255,255,.1);backdrop-filter:blur(8px)}
+.btn-store:hover{background:rgba(255,255,255,.2);transform:translateY(-2px)}
+.btn-store-icon{font-size:1.3rem;line-height:1}
+.btn-store .lbl{display:flex;flex-direction:column;text-align:left}
+.btn-store .lbl small{font-size:.65rem;font-weight:400;opacity:.6;font-family:'Inter',sans-serif}
+.hero-note{font-size:.78rem;color:rgba(255,255,255,.35)}
+.hero-note strong{color:rgba(255,255,255,.6);font-weight:600}
+
+/* ═══ PHONE MOCKUP ═══════════════════════════════════ */
+.phone-wrap{position:relative;display:flex;justify-content:center}
+.phone{width:260px;background:#0a0f1a;border-radius:44px;padding:14px;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 40px 80px rgba(0,0,0,.6),0 0 60px rgba(59,130,246,.08);position:relative;margin:0 auto}
+.phone::before{content:'';position:absolute;top:14px;left:50%;transform:translateX(-50%);width:90px;height:26px;background:#0a0f1a;border-radius:0 0 18px 18px;z-index:10}
+.phone-screen{background:#f4f8fc;border-radius:34px;overflow:hidden;aspect-ratio:9/19.5;position:relative}
+.phone-status{background:var(--navy);padding:28px 16px 10px;display:flex;justify-content:space-between;align-items:flex-end}
+.phone-status-title{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:.72rem;color:#fff}
+.phone-status-time{font-size:.62rem;color:rgba(255,255,255,.5)}
+.phone-body{padding:12px;background:#f4f8fc;height:calc(100% - 60px);overflow:hidden}
+.ph-row{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#fff;border-radius:10px;margin-bottom:7px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.ph-av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:.65rem;color:#fff;flex-shrink:0}
+.ph-info{flex:1;min-width:0}
+.ph-name{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:.68rem;color:var(--navy)}
+.ph-sub{font-size:.6rem;color:var(--gray);margin-top:1px}
+.ph-badge{padding:2px 6px;border-radius:100px;font-size:.58rem;font-weight:700;white-space:nowrap}
+.b-g{background:#d1fae5;color:#065f46}
+.b-b{background:#dbeafe;color:#1d4ed8}
+.b-o{background:#fef3c7;color:#92400e}
+.ph-card{background:#fff;border-radius:10px;padding:10px;margin-bottom:7px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.ph-card-title{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:.68rem;color:var(--navy);margin-bottom:8px}
+.ph-stat-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.ph-stat{text-align:center;padding:6px;background:var(--ice);border-radius:7px}
+.ph-stat-val{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:.8rem;color:var(--navy)}
+.ph-stat-lbl{font-size:.55rem;color:var(--gray)}
+.ph-approve{background:var(--green);color:#fff;text-align:center;padding:9px;border-radius:9px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:.68rem;margin-top:7px}
+
+/* floating cards */
+.float-card{position:absolute;background:#fff;border-radius:14px;padding:11px 14px;box-shadow:0 8px 32px rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.8)}
+.fc-right{right:-40px;top:25%}
+.fc-left{left:-40px;bottom:25%}
+.fc-title{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:.7rem;color:var(--navy);margin-bottom:4px}
+.fc-val{font-family:'Plus Jakarta Sans',sans-serif;font-weight:900;font-size:1.1rem;color:var(--navy)}
+.fc-lbl{font-size:.62rem;color:var(--gray)}
+.fc-dot{display:inline-block;width:6px;height:6px;background:var(--green);border-radius:50%;margin-right:4px;animation:p 2s infinite}
+
+/* ═══ STATS BAR ═══════════════════════════════════════ */
+.stats{background:var(--navy);padding:36px 0}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr)}
+.stat{text-align:center;padding:4px 0;border-right:1px solid rgba(255,255,255,.08)}
+.stat:last-child{border:none}
+.stat-n{font-family:'Plus Jakarta Sans',sans-serif;font-size:2.2rem;font-weight:900;color:#fff;line-height:1}
+.stat-l{font-size:.78rem;color:rgba(255,255,255,.45);margin-top:6px}
+
+/* ═══ SECTION BASE ════════════════════════════════════ */
+.section{padding:110px 0}
+.section-alt{background:var(--ice)}
+.eyebrow{font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);margin-bottom:12px}
+.h2{font-size:clamp(1.9rem,3.2vw,2.7rem);font-weight:900;color:var(--navy);letter-spacing:-.03em;margin-bottom:16px}
+.lead{font-size:1.02rem;color:var(--gray);line-height:1.8;max-width:540px}
+.section-head{margin-bottom:72px}
+
+/* ═══ FEATURE ROWS ════════════════════════════════════ */
+.feat-row{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;margin-bottom:110px}
+.feat-row:last-child{margin-bottom:0}
+.feat-row.rev{direction:rtl}
+.feat-row.rev>*{direction:ltr}
+.feat-visual{position:relative}
+.feat-phone{width:230px;background:#0a0f1a;border-radius:38px;padding:12px;box-shadow:0 0 0 1px rgba(0,0,0,.1),0 32px 64px rgba(27,58,92,.2);margin:0 auto}
+.feat-phone::before{content:'';position:absolute;top:12px;left:50%;transform:translateX(-50%);width:78px;height:22px;background:#0a0f1a;border-radius:0 0 14px 14px;z-index:10}
+.feat-phone-screen{background:#f4f8fc;border-radius:28px;overflow:hidden;aspect-ratio:9/19}
+.feat-ph-head{background:var(--navy);padding:26px 14px 12px;color:#fff}
+.feat-ph-head-title{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:.7rem}
+.feat-ph-head-sub{font-size:.6rem;opacity:.55;margin-top:2px}
+.feat-ph-body{padding:10px;background:#f4f8fc}
+.feat-ph-row{display:flex;align-items:center;gap:7px;background:#fff;border-radius:9px;padding:7px 9px;margin-bottom:6px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.feat-text h3{font-size:1.55rem;font-weight:800;color:var(--navy);letter-spacing:-.025em;margin-bottom:14px}
+.feat-text p{color:var(--gray);line-height:1.8;margin-bottom:22px;font-size:.97rem}
+.feat-checks{list-style:none;display:flex;flex-direction:column;gap:10px;margin-bottom:28px}
+.feat-checks li{display:flex;align-items:flex-start;gap:10px;font-size:.9rem;color:var(--gray);line-height:1.6}
+.feat-checks li::before{content:'';width:18px;height:18px;background:rgba(16,185,129,.12);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 12 12' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M2 6l3 3 5-5' stroke='%2310B981' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:center;background-size:12px}
+
+/* ═══ HOW IT WORKS ════════════════════════════════════ */
+.how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;position:relative}
+.how-grid::before{content:'';position:absolute;top:38px;left:calc(100%/6);right:calc(100%/6);height:2px;background:linear-gradient(90deg,transparent,var(--border),transparent)}
+.how-card{text-align:center}
+.how-num{width:76px;height:76px;border-radius:50%;background:var(--navy);color:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-weight:900;font-size:1.5rem;display:flex;align-items:center;justify-content:center;margin:0 auto 24px;position:relative;z-index:1;box-shadow:0 8px 24px rgba(27,58,92,.3)}
+.how-card h3{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:1.08rem;color:var(--navy);margin-bottom:10px}
+.how-card p{font-size:.9rem;color:var(--gray);line-height:1.75}
+
+/* ═══ PRICING ═════════════════════════════════════════ */
+.price-grid-a{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px}
+.price-grid-b{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:800px;margin:0 auto}
+.plan{background:#fff;border:1.5px solid var(--border);border-radius:18px;padding:26px;position:relative;transition:border-color .2s,box-shadow .2s}
+.plan:hover{border-color:#cbd5e1;box-shadow:0 8px 32px rgba(0,0,0,.06)}
+.plan.pop{border-color:var(--blue);box-shadow:0 0 0 4px rgba(59,130,246,.06)}
+.pop-badge{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--blue);color:#fff;font-size:.68rem;font-weight:700;padding:3px 14px;border-radius:100px;white-space:nowrap;font-family:'Plus Jakarta Sans',sans-serif}
+.plan-name{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:.9rem;color:var(--navy);margin-bottom:2px}
+.plan-emp{font-size:.73rem;color:var(--gray);margin-bottom:14px}
+.plan-price{font-family:'Plus Jakarta Sans',sans-serif;font-weight:900;font-size:1.8rem;color:var(--navy);line-height:1}
+.plan-price sup{font-size:.9rem;font-weight:700;vertical-align:top;margin-top:4px;display:inline-block}
+.plan-price span{font-size:.82rem;font-weight:500;color:var(--gray)}
+.plan-period{font-size:.7rem;color:#94A3B8;margin-top:3px;margin-bottom:16px}
+.plan-divider{height:1px;background:var(--border);margin-bottom:14px}
+.plan-feats{list-style:none;display:flex;flex-direction:column;gap:7px}
+.plan-feats li{display:flex;align-items:flex-start;gap:7px;font-size:.78rem;color:var(--gray)}
+.plan-feats li::before{content:'✓';color:var(--green);font-weight:700;flex-shrink:0;font-size:.78rem}
+.price-note{text-align:center;margin-top:32px;font-size:.85rem;color:var(--gray)}
+.price-note a{color:var(--blue)}
+
+/* ═══ DOWNLOAD ════════════════════════════════════════ */
+.dl-section{background:linear-gradient(155deg,#080f1a 0%,var(--navy2) 40%,var(--navy) 100%);padding:110px 0;overflow:hidden;position:relative}
+.dl-section::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 80% at 80% 50%,rgba(59,130,246,.06),transparent)}
+.dl-inner{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;position:relative}
+.dl-left h2{font-size:clamp(2rem,3.2vw,2.8rem);font-weight:900;color:#fff;letter-spacing:-.03em;margin-bottom:16px}
+.dl-left p{color:rgba(255,255,255,.55);font-size:1rem;line-height:1.8;margin-bottom:34px}
+.dl-btns{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:28px}
+.dl-checks{list-style:none;display:flex;flex-direction:column;gap:9px}
+.dl-checks li{display:flex;align-items:center;gap:9px;color:rgba(255,255,255,.55);font-size:.88rem}
+.dl-checks li::before{content:'✓';color:var(--green);font-weight:700}
+.dl-right{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.qr-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:22px;text-align:center}
+.qr-card img{width:120px;height:120px;border-radius:10px;margin:0 auto 12px;background:#fff;padding:5px}
+.qr-platform{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:.88rem;color:#fff;margin-bottom:3px}
+.qr-lbl{font-size:.7rem;color:rgba(255,255,255,.35)}
+
+/* ═══ FOOTER ══════════════════════════════════════════ */
+footer{background:#060d16;padding:60px 0 28px}
+.footer-grid{display:grid;grid-template-columns:1.8fr 1fr 1fr;gap:48px;margin-bottom:48px}
+.footer-logo{display:flex;align-items:center;gap:9px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:1.15rem;color:#fff;margin-bottom:14px}
+.footer-logo-mark{width:32px;height:32px;background:var(--navy);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:900;color:#fff}
+.footer-desc{font-size:.83rem;color:rgba(255,255,255,.35);line-height:1.75;max-width:250px;margin-bottom:16px}
+.footer-email{font-size:.83rem;color:rgba(255,255,255,.4);transition:color .2s}
+.footer-email:hover{color:#fff}
+.footer-col h4{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:.82rem;color:rgba(255,255,255,.55);margin-bottom:16px;text-transform:uppercase;letter-spacing:.06em}
+.footer-col ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+.footer-col a{font-size:.85rem;color:rgba(255,255,255,.35);transition:color .2s}
+.footer-col a:hover{color:#fff}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.06);padding-top:24px;display:flex;justify-content:space-between;align-items:center;font-size:.78rem;color:rgba(255,255,255,.25)}
+.footer-legal{display:flex;gap:20px}
+.footer-legal a{color:rgba(255,255,255,.25);transition:color .2s}
+.footer-legal a:hover{color:rgba(255,255,255,.6)}
+
+/* ═══ RESPONSIVE ══════════════════════════════════════ */
+@media(max-width:980px){
+  .hero-inner{grid-template-columns:1fr;text-align:center}
+  .hero h1,.hero-desc{max-width:100%}
+  .hero-actions{justify-content:center}
+  .phone-wrap{margin-top:40px}
+  .feat-row,.feat-row.rev{grid-template-columns:1fr;direction:ltr;gap:40px}
+  .feat-phone{width:200px}
+  .how-grid{grid-template-columns:1fr;gap:32px}
+  .how-grid::before{display:none}
+  .price-grid-a{grid-template-columns:1fr 1fr}
+  .dl-inner{grid-template-columns:1fr}
+  .dl-right{display:none}
+  .footer-grid{grid-template-columns:1fr;gap:32px}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .stat:nth-child(2){border-right:none}
+}
+@media(max-width:600px){
+  .nav-links{display:none}
+  .hamburger{display:flex}
+  .price-grid-a{grid-template-columns:1fr}
+  .price-grid-b{grid-template-columns:1fr}
+  .footer-bottom{flex-direction:column;gap:12px;text-align:center}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="container nav-inner">
+    <a href="/" class="logo">
+      <div class="logo-mark">TF</div>
+      TeamFlow
+    </a>
+    <ul class="nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#how-it-works">How It Works</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="mailto:teamflowwms@gmail.com">Contact</a></li>
+    </ul>
+    <a href="#download" class="nav-cta">Get Started Free</a>
+    <div class="hamburger" id="ham" onclick="toggleNav()">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container hero-inner">
+    <div>
+      <div class="hero-badge">
+        <span class="pulse"></span>
+        <span>Now live on Android &amp; iOS</span>
+      </div>
+      <h1>Workforce<br>Management<br><em>Made Simple.</em></h1>
+      <p class="hero-desc">Schedule your team, track hours and distance, manage contractors and approve timesheets — all from one mobile app. Free to start.</p>
+      <div class="hero-actions">
+        <a href="#download" class="btn-store">
+          <span class="btn-store-icon">🍎</span>
+          <div class="lbl"><small>Download on the</small>App Store</div>
+        </a>
+        <a href="#download" class="btn-store">
+          <span class="btn-store-icon">▶</span>
+          <div class="lbl"><small>Get it on</small>Google Play</div>
+        </a>
+      </div>
+      <p class="hero-note"><strong>Free plan</strong> · Up to 5 employees · No credit card required</p>
+    </div>
+
+    <!-- PHONE MOCKUP -->
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="phone-screen">
+          <div class="phone-status">
+            <span class="phone-status-title">Team Activity</span>
+            <span class="phone-status-time" id="clock">09:41</span>
+          </div>
+          <div class="phone-body">
+            <div class="ph-row" id="r1">
+              <div class="ph-av" style="background:#1B3A5C">JD</div>
+              <div class="ph-info"><div class="ph-name">James D.</div><div class="ph-sub">Checked in · Site A</div></div>
+              <span class="ph-badge b-g">In</span>
+            </div>
+            <div class="ph-row">
+              <div class="ph-av" style="background:#3B82F6">SM</div>
+              <div class="ph-info"><div class="ph-name">Sara M.</div><div class="ph-sub">8.5h · 42 km logged</div></div>
+              <span class="ph-badge b-b">42km</span>
+            </div>
+            <div class="ph-row">
+              <div class="ph-av" style="background:#10B981">AP</div>
+              <div class="ph-info"><div class="ph-name">Alex P.</div><div class="ph-sub">Timesheet approved</div></div>
+              <span class="ph-badge b-g">✓</span>
+            </div>
+            <div class="ph-card">
+              <div class="ph-card-title">This Month</div>
+              <div class="ph-stat-row">
+                <div class="ph-stat"><div class="ph-stat-val" id="hv">14</div><div class="ph-stat-lbl">Active</div></div>
+                <div class="ph-stat"><div class="ph-stat-val">112h</div><div class="ph-stat-lbl">Hours</div></div>
+                <div class="ph-stat"><div class="ph-stat-val">3</div><div class="ph-stat-lbl">Pending</div></div>
+              </div>
+            </div>
+            <div class="ph-approve">✓ Approve All Pending</div>
+          </div>
+        </div>
+      </div>
+      <!-- Floating cards -->
+      <div class="float-card fc-right">
+        <div class="fc-title"><span class="fc-dot"></span>Live tracking</div>
+        <div class="fc-val">24</div>
+        <div class="fc-lbl">employees active</div>
+      </div>
+      <div class="float-card fc-left">
+        <div class="fc-title">📊 This week</div>
+        <div class="fc-val">342h</div>
+        <div class="fc-lbl">hours logged</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="container stats-grid">
+    <div class="stat">
+      <div class="stat-n">7</div>
+      <div class="stat-l">Subscription plans</div>
+    </div>
+    <div class="stat">
+      <div class="stat-n">300+</div>
+      <div class="stat-l">Employees supported</div>
+    </div>
+    <div class="stat">
+      <div class="stat-n">11</div>
+      <div class="stat-l">Languages</div>
+    </div>
+    <div class="stat">
+      <div class="stat-n">€0</div>
+      <div class="stat-l">To start — free plan</div>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="section" id="features">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">Everything you need</div>
+      <h2 class="h2">One app. Every team.<br>Every shift.</h2>
+      <p class="lead">From project scheduling to payroll-ready timesheets — full visibility without the paperwork.</p>
+    </div>
+
+    <!-- F1: Scheduling -->
+    <div class="feat-row">
+      <div class="feat-visual">
+        <div class="feat-phone">
+          <div class="feat-phone-screen">
+            <div class="feat-ph-head">
+              <div class="feat-ph-head-title">🏗 Site A – Night Shift</div>
+              <div class="feat-ph-head-sub">June 15 · 4 assigned</div>
+            </div>
+            <div class="feat-ph-body">
+              <div class="feat-ph-row">
+                <div class="ph-av" style="background:#1B3A5C;width:26px;height:26px;font-size:.6rem">JD</div>
+                <div style="flex:1"><div class="ph-name" style="font-size:.65rem">James D.</div><div class="ph-sub">22:00 – 06:00</div></div>
+                <span class="ph-badge b-b" style="font-size:.56rem">✓</span>
+              </div>
+              <div class="feat-ph-row">
+                <div class="ph-av" style="background:#3B82F6;width:26px;height:26px;font-size:.6rem">SM</div>
+                <div style="flex:1"><div class="ph-name" style="font-size:.65rem">Sara M.</div><div class="ph-sub">00:00 – 08:00</div></div>
+                <span class="ph-badge b-b" style="font-size:.56rem">✓</span>
+              </div>
+              <div class="feat-ph-row">
+                <div class="ph-av" style="background:#10B981;width:26px;height:26px;font-size:.6rem">RC</div>
+                <div style="flex:1"><div class="ph-name" style="font-size:.65rem">Rob C. <span style="color:#3B82F6;font-size:.55rem">CleanCo</span></div><div class="ph-sub">23:00 – 07:00</div></div>
+                <span class="ph-badge b-b" style="font-size:.56rem">✓</span>
+              </div>
+              <div class="feat-ph-row">
+                <div class="ph-av" style="background:#8B5CF6;width:26px;height:26px;font-size:.6rem">LP</div>
+                <div style="flex:1"><div class="ph-name" style="font-size:.65rem">Lisa P.</div><div class="ph-sub">02:00 – 10:00</div></div>
+                <span class="ph-badge b-b" style="font-size:.56rem">✓</span>
+              </div>
+              <div style="background:var(--green);color:#fff;text-align:center;padding:8px;border-radius:9px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:.66rem;margin-top:8px">✓ Sent to all 4 people</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="feat-text">
+        <div class="eyebrow">Projects &amp; Scheduling</div>
+        <h3>Assign your whole team in one view</h3>
+        <p>Create a project, browse your full roster — own employees and contractors together — tap to assign, set shift times, and send. Everyone gets notified instantly on their phone.</p>
+        <ul class="feat-checks">
+          <li>Own employees and contractor staff in one searchable list</li>
+          <li>Set the same time for everyone with a single tap</li>
+          <li>Push notifications sent automatically</li>
+          <li>Site managers receive their location's team list</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- F2: Hours & KM -->
+    <div class="feat-row rev">
+      <div class="feat-visual">
+        <div class="feat-phone">
+          <div class="feat-phone-screen">
+            <div class="feat-ph-head">
+              <div class="feat-ph-head-title">⏱ My Hours</div>
+              <div class="feat-ph-head-sub">June 2026 · 112h logged</div>
+            </div>
+            <div class="feat-ph-body">
+              <div class="feat-ph-row">
+                <div style="flex:1"><div class="ph-name" style="font-size:.65rem">Mon 10 Jun</div><div class="ph-sub">08:00–17:00 · 30min break</div></div>
+                <div style="text-align:right"><div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:.72rem;color:var(--navy)">8.5h</div><div style="font-size:.58rem;color:var(--blue)">42 km</div></div>
+              </div>
+              <div class="feat-ph-row">
+                <div style="flex:1"><div class="ph-name" style="font-size:.65rem">Tue 11 Jun</div><div class="ph-sub">09:00–18:30 · Own car</div></div>
+                <div style="text-align:right"><div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:.72rem;color:var(--navy)">9h</div><div style="font-size:.58rem;color:var(--blue)">55 km</div></div>
+              </div>
+              <div class="feat-ph-row">
+                <div style="flex:1"><div class="ph-name" style="font-size:.65rem">Wed 12 Jun</div><div class="ph-sub">08:00–16:00 · Co. car</div></div>
+                <div style="text-align:right"><div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:.72rem;color:var(--navy)">8h</div><div style="font-size:.58rem;color:var(--blue)">28 km</div></div>
+              </div>
+              <div class="ph-stat-row" style="margin-top:8px">
+                <div class="ph-stat"><div class="ph-stat-val">112h</div><div class="ph-stat-lbl">Total</div></div>
+                <div class="ph-stat"><div class="ph-stat-val">8h</div><div class="ph-stat-lbl">Overtime</div></div>
+                <div class="ph-stat"><div class="ph-stat-val">125km</div><div class="ph-stat-lbl">Distance</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="feat-text">
+        <div class="eyebrow">Timesheet Tracking</div>
+        <h3>Hours and distance.<br>Accurate every time.</h3>
+        <p>Employees log check-in, check-out, break time, kilometres driven and vehicle type straight from their phone. Managers see everything in real time.</p>
+        <ul class="feat-checks">
+          <li>Check-in / check-out with break time</li>
+          <li>Distance tracking — own car, company car or none</li>
+          <li>Overtime calculated automatically</li>
+          <li>Monthly Excel reports for payroll</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- F3: Reports & Approval -->
+    <div class="feat-row">
+      <div class="feat-visual">
+        <div class="feat-phone">
+          <div class="feat-phone-screen">
+            <div class="feat-ph-head">
+              <div class="feat-ph-head-title">📊 Reports</div>
+              <div class="feat-ph-head-sub">June 2026 · 3 employees</div>
+            </div>
+            <div class="feat-ph-body">
+              <div class="feat-ph-row">
+                <div class="ph-av" style="background:#1B3A5C;width:26px;height:26px;font-size:.6rem">JD</div>
+                <div style="flex:1"><div class="ph-name" style="font-size:.65rem">James D.</div><div class="ph-sub">112h · 125km</div></div>
+                <span class="ph-badge b-g" style="font-size:.56rem">✓ Approved</span>
+              </div>
+              <div class="feat-ph-row">
+                <div class="ph-av" style="background:#3B82F6;width:26px;height:26px;font-size:.6rem">SM</div>
+                <div style="flex:1"><div class="ph-name" style="font-size:.65rem">Sara M.</div><div class="ph-sub">98h · 88km</div></div>
+                <span class="ph-badge b-o" style="font-size:.56rem">3 pending</span>
+              </div>
+              <div class="feat-ph-row">
+                <div class="ph-av" style="background:#10B981;width:26px;height:26px;font-size:.6rem">RC</div>
+                <div style="flex:1"><div class="ph-name" style="font-size:.65rem">Rob C.</div><div class="ph-sub">104h · 210km</div></div>
+                <span class="ph-badge b-g" style="font-size:.56rem">✓ Approved</span>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px">
+                <div style="background:var(--navy);color:#fff;text-align:center;padding:8px;border-radius:9px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:.62rem">↓ Excel Report</div>
+                <div style="background:var(--green);color:#fff;text-align:center;padding:8px;border-radius:9px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:.62rem">✓ Approve All</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="feat-text">
+        <div class="eyebrow">Approval &amp; Reporting</div>
+        <h3>Approve timesheets. Export to payroll.</h3>
+        <p>Review pending hours per employee and approve them all with a single tap. Download payroll-ready Excel files per person or for the entire team at once.</p>
+        <ul class="feat-checks">
+          <li>Bulk "Approve All" per employee in one tap</li>
+          <li>Per-employee Excel report download</li>
+          <li>Download all timesheets for the whole team</li>
+          <li>Site managers can approve their own location's team</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- F4: Contractors -->
+    <div class="feat-row rev">
+      <div class="feat-visual">
+        <div class="feat-phone">
+          <div class="feat-phone-screen">
+            <div class="feat-ph-head">
+              <div class="feat-ph-head-title">👥 My Team</div>
+              <div class="feat-ph-head-sub">24 people · 2 agencies</div>
+            </div>
+            <div class="feat-ph-body">
+              <div class="feat-ph-row">
+                <div class="ph-av" style="background:#1B3A5C;width:26px;height:26px;font-size:.6rem">JD</div>
+                <div style="flex:1"><div class="ph-name" style="font-size:.65rem">James Davidson</div><div class="ph-sub">Employee</div></div>
+                <span class="ph-badge b-g" style="font-size:.56rem">Active</span>
+              </div>
+              <div class="feat-ph-row">
+                <div class="ph-av" style="background:#8B5CF6;width:26px;height:26px;font-size:.6rem">SM</div>
+                <div style="flex:1"><div class="ph-name" style="font-size:.65rem">Sara Mitchell</div><div class="ph-sub" style="color:#8B5CF6">Site Manager</div></div>
+                <span class="ph-badge b-g" style="font-size:.56rem">Active</span>
+              </div>
+              <div class="feat-ph-row">
+                <div class="ph-av" style="background:#3B82F6;width:26px;height:26px;font-size:.6rem">RC</div>
+                <div style="flex:1"><div class="ph-name" style="font-size:.65rem">Rob Castillo</div><div class="ph-sub" style="color:#3B82F6">CleanCo</div></div>
+                <span class="ph-badge b-g" style="font-size:.56rem">Active</span>
+              </div>
+              <div class="feat-ph-row">
+                <div class="ph-av" style="background:#F59E0B;width:26px;height:26px;font-size:.6rem">NP</div>
+                <div style="flex:1"><div class="ph-name" style="font-size:.65rem">Nina Perez</div><div class="ph-sub" style="color:#F59E0B">SecureStaff</div></div>
+                <span class="ph-badge b-g" style="font-size:.56rem">Active</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="feat-text">
+        <div class="eyebrow">Contractor Management</div>
+        <h3>Your staff and contractors. One unified team.</h3>
+        <p>Link multiple contractor agencies to your company. Their employees appear in your team list, clearly labelled by agency — ready to be scheduled, tracked and reported alongside your own staff.</p>
+        <ul class="feat-checks">
+          <li>Link unlimited contractor agencies</li>
+          <li>Contractor employees in your team view and reports</li>
+          <li>Hours tracked per person regardless of agency</li>
+          <li>Mixed teams in every project and schedule</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section section-alt" id="how-it-works">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">How it works</div>
+      <h2 class="h2">Up and running in minutes</h2>
+      <p class="lead">No IT setup. No training sessions. Just download the app and start managing your team today.</p>
+    </div>
+    <div class="how-grid">
+      <div class="how-card">
+        <div class="how-num">1</div>
+        <h3>Register your company</h3>
+        <p>Sign up in under 5 minutes. Choose your plan, name your company, and get your unique employee and site manager codes. Free plan — no card needed.</p>
+      </div>
+      <div class="how-card">
+        <div class="how-num">2</div>
+        <h3>Invite your team</h3>
+        <p>Share the employee code or send bulk email invitations. Employees download the app and register in seconds. Contractors link with a single company code.</p>
+      </div>
+      <div class="how-card">
+        <div class="how-num">3</div>
+        <h3>Manage everything</h3>
+        <p>Create projects, assign employees, set shifts, track hours in real time, approve timesheets and export payroll-ready Excel reports — all from your phone.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="section" id="pricing">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">Simple pricing</div>
+      <h2 class="h2">Grow without limits</h2>
+      <p class="lead">Start free. Scale as your team grows. All paid plans include a 14-day free trial — no credit card required to start.</p>
+    </div>
+    <div class="price-grid-a">
+      <div class="plan">
+        <div class="plan-name">Free</div>
+        <div class="plan-emp">Up to 5 employees</div>
+        <div class="plan-price">€0</div>
+        <div class="plan-period">Forever free</div>
+        <div class="plan-divider"></div>
+        <ul class="plan-feats">
+          <li>Up to 5 employees</li>
+          <li>Hour &amp; km tracking</li>
+          <li>Project scheduling</li>
+          <li>Excel reports</li>
+        </ul>
+      </div>
+      <div class="plan">
+        <div class="plan-name">Starter</div>
+        <div class="plan-emp">Up to 20 employees</div>
+        <div class="plan-price"><sup>€</sup>19<span>/mo</span></div>
+        <div class="plan-period">+VAT · billed monthly</div>
+        <div class="plan-divider"></div>
+        <ul class="plan-feats">
+          <li>Up to 20 employees</li>
+          <li>All Free features</li>
+          <li>Contractor management</li>
+          <li>Bulk invite</li>
+        </ul>
+      </div>
+      <div class="plan pop">
+        <div class="pop-badge">Most Popular</div>
+        <div class="plan-name">Basic</div>
+        <div class="plan-emp">Up to 50 employees</div>
+        <div class="plan-price"><sup>€</sup>39<span>/mo</span></div>
+        <div class="plan-period">+VAT · billed monthly</div>
+        <div class="plan-divider"></div>
+        <ul class="plan-feats">
+          <li>Up to 50 employees</li>
+          <li>All Starter features</li>
+          <li>Site manager roles</li>
+          <li>Push notifications</li>
+        </ul>
+      </div>
+      <div class="plan">
+        <div class="plan-name">Standard</div>
+        <div class="plan-emp">Up to 100 employees</div>
+        <div class="plan-price"><sup>€</sup>69<span>/mo</span></div>
+        <div class="plan-period">+VAT · billed monthly</div>
+        <div class="plan-divider"></div>
+        <ul class="plan-feats">
+          <li>Up to 100 employees</li>
+          <li>All Basic features</li>
+          <li>Multi-location teams</li>
+          <li>Shift change alerts</li>
+        </ul>
+      </div>
+    </div>
+    <div class="price-grid-b" style="margin-top:16px">
+      <div class="plan">
+        <div class="plan-name">Pro</div>
+        <div class="plan-emp">Up to 150 employees</div>
+        <div class="plan-price"><sup>€</sup>99<span>/mo</span></div>
+        <div class="plan-period">+VAT · billed monthly</div>
+        <div class="plan-divider"></div>
+        <ul class="plan-feats"><li>Up to 150 employees</li><li>All Standard features</li><li>Priority support</li></ul>
+      </div>
+      <div class="plan">
+        <div class="plan-name">Business</div>
+        <div class="plan-emp">Up to 300 employees</div>
+        <div class="plan-price"><sup>€</sup>149<span>/mo</span></div>
+        <div class="plan-period">+VAT · billed monthly</div>
+        <div class="plan-divider"></div>
+        <ul class="plan-feats"><li>Up to 300 employees</li><li>All Pro features</li><li>Dedicated support</li></ul>
+      </div>
+      <div class="plan">
+        <div class="plan-name">Enterprise</div>
+        <div class="plan-emp">300+ employees</div>
+        <div class="plan-price"><sup>€</sup>199<span>/mo</span></div>
+        <div class="plan-period">+VAT · billed monthly</div>
+        <div class="plan-divider"></div>
+        <ul class="plan-feats"><li>Unlimited employees</li><li>All Business features</li><li>Custom onboarding</li></ul>
+      </div>
+    </div>
+    <p class="price-note">Also available in <strong>GBP</strong> and <strong>USD</strong> · <a href="mailto:teamflowwms@gmail.com">Contact us</a> for custom pricing</p>
+  </div>
+</section>
+
+<!-- DOWNLOAD -->
+<section class="dl-section" id="download">
+  <div class="container dl-inner">
+    <div class="dl-left">
+      <h2>Get TeamFlow.<br>Start free today.</h2>
+      <p>Download on iOS or Android. Free plan with no credit card required. Upgrade anytime as your team grows.</p>
+      <div class="dl-btns">
+        <a href="#" class="btn-store">
+          <span class="btn-store-icon">🍎</span>
+          <div class="lbl"><small>Download on the</small>App Store</div>
+        </a>
+        <a href="#" class="btn-store">
+          <span class="btn-store-icon">▶</span>
+          <div class="lbl"><small>Get it on</small>Google Play</div>
+        </a>
+      </div>
+      <ul class="dl-checks">
+        <li>Free forever — up to 5 employees</li>
+        <li>14-day free trial on all paid plans</li>
+        <li>No credit card required to start</li>
+        <li>Available in 11 languages</li>
+      </ul>
+    </div>
+    <div class="dl-right">
+      <div class="qr-card">
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=https://play.google.com/store/apps/details?id=com.tfworkforce.app&bgcolor=ffffff&color=1B3A5C&margin=8" alt="Google Play QR code for TeamFlow">
+        <div class="qr-platform">🤖 Google Play</div>
+        <div class="qr-lbl">Scan to download</div>
+      </div>
+      <div class="qr-card">
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=https://apps.apple.com/app/teamflow/id6763944775&bgcolor=ffffff&color=1B3A5C&margin=8" alt="App Store QR code for TeamFlow">
+        <div class="qr-platform">🍎 App Store</div>
+        <div class="qr-lbl">Scan to download</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-logo">
+          <div class="footer-logo-mark">TF</div>
+          TeamFlow
+        </div>
+        <p class="footer-desc">Workforce management made simple. Schedule teams, track hours, manage contractors — all in one mobile app.</p>
+        <a href="mailto:teamflowwms@gmail.com" class="footer-email">teamflowwms@gmail.com</a>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <ul>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#how-it-works">How It Works</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#download">Download</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <ul>
+          <li><a href="/privacy.html">Privacy Policy</a></li>
+          <li><a href="/terms.html">Terms of Service</a></li>
+          <li><a href="mailto:teamflowwms@gmail.com">Contact Us</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 TeamFlow. All rights reserved.</span>
+      <div class="footer-legal">
+        <a href="/privacy.html">Privacy</a>
+        <a href="/terms.html">Terms</a>
+        <a href="mailto:teamflowwms@gmail.com">Contact</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Nav scroll effect
+const nav=document.getElementById('nav');
+window.addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>30),{passive:true});
+
+// Live clock in hero
+function tick(){const n=new Date();const h=String(n.getHours()).padStart(2,'0');const m=String(n.getMinutes()).padStart(2,'0');const el=document.getElementById('clock');if(el)el.textContent=h+':'+m}
+tick();setInterval(tick,1000);
+
+// Animated feed
+const rows=[
+  {av:'MK',c:'#8B5CF6',n:'Maria K.',s:'Checked in · Site B',b:'In',bc:'b-g'},
+  {av:'TH',c:'#F59E0B',n:'Tom H.',s:'Logged 7.5h · 28km',b:'28km',bc:'b-b'},
+  {av:'LB',c:'#EF4444',n:'Lisa B.',s:'Timesheet approved',b:'✓',bc:'b-g'},
+  {av:'RC',c:'#14B8A6',n:'Rob C.',s:'Checked in · Site A',b:'In',bc:'b-g'},
+  {av:'NP',c:'#EC4899',n:'Nina P.',s:'Logged 9h · 55km',b:'55km',bc:'b-b'},
+];
+let ai=0;const r1=document.getElementById('r1');const hv=document.getElementById('hv');let cnt=14;
+setInterval(()=>{
+  if(!r1)return;
+  const r=rows[ai%rows.length];ai++;
+  r1.querySelector('.ph-av').style.background=r.c;
+  r1.querySelector('.ph-av').textContent=r.av;
+  r1.querySelector('.ph-name').textContent=r.n;
+  r1.querySelector('.ph-sub').textContent=r.s;
+  const b=r1.querySelector('.ph-badge');b.textContent=r.b;b.className='ph-badge '+r.bc;
+  r1.style.opacity='0';r1.style.transform='translateY(-6px)';
+  requestAnimationFrame(()=>{requestAnimationFrame(()=>{r1.style.transition='all .4s';r1.style.opacity='1';r1.style.transform='translateY(0)'})});
+  if(hv){cnt++;hv.textContent=cnt}
+},3500);
+
+// Mobile nav
+function toggleNav(){
+  const links=document.querySelector('.nav-links');
+  const open=links.style.display==='flex';
+  if(open){links.style.cssText=''}
+  else{links.style.cssText='display:flex;flex-direction:column;position:fixed;top:68px;left:0;right:0;background:#fff;padding:20px 28px;border-bottom:1px solid #E2E8F0;z-index:99;gap:18px;box-shadow:0 8px 24px rgba(0,0,0,.08)'}
+}
+document.querySelectorAll('.nav-links a').forEach(a=>a.addEventListener('click',()=>{document.querySelector('.nav-links').style.cssText=''}));
+</script>
+</body>
+</html>
