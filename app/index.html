@@ -1,0 +1,1906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TeamFlow — Employer Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#1B3A5C;--navy2:#2a4f7a;--orange:#F5831F;--green:#0D7A5F;
+  --bg:#F7F9FC;--white:#fff;--text:#1a2332;--muted:#6B7A8D;
+  --border:#E5E7EB;--red:#DC2626;--card-shadow:0 2px 8px rgba(0,0,0,.06);
+}
+body{font-family:"Inter",sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* AUTH */
+#auth-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--navy)}
+.auth-box{background:#fff;border-radius:20px;padding:48px 40px;width:420px;box-shadow:0 24px 64px rgba(0,0,0,.2)}
+.auth-logo{display:flex;align-items:center;gap:12px;margin-bottom:32px}
+.auth-logo-icon{width:48px;height:48px;background:var(--navy);border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:18px}
+.auth-logo-name{font-size:22px;font-weight:800;color:var(--navy)}
+.auth-logo-sub{font-size:12px;color:var(--muted)}
+.auth-title{font-size:24px;font-weight:700;color:var(--navy);margin-bottom:6px}
+.auth-sub{color:var(--muted);font-size:13px;margin-bottom:28px}
+.fld{margin-bottom:18px}
+.fld label{display:block;font-size:13px;font-weight:600;color:var(--navy);margin-bottom:6px}
+.fld input{width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:10px;font-size:15px;font-family:inherit;color:var(--text)}
+.fld input:focus{outline:none;border-color:var(--navy)}
+.btn-login{width:100%;padding:14px;background:var(--navy);color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn-login:hover{background:var(--navy2)}
+.auth-err{color:var(--red);font-size:13px;margin-top:10px;text-align:center}
+
+/* APP LAYOUT */
+#app{display:none}
+.layout{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{background:var(--navy);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.sb-logo{padding:22px 20px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.1)}
+.sb-logo-icon{width:36px;height:36px;background:rgba(255,255,255,.15);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:14px}
+.sb-logo-text{font-weight:700;color:#fff;font-size:16px}
+.sb-nav{flex:1;padding:12px}
+.sb-label{font-size:10px;font-weight:600;color:rgba(255,255,255,.4);letter-spacing:.08em;padding:0 8px;margin:14px 0 4px}
+.sb-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;cursor:pointer;color:rgba(255,255,255,.7);font-size:13px;font-weight:500;margin-bottom:2px;text-decoration:none;border:none;background:none;width:100%;text-align:left;font-family:inherit}
+.sb-item:hover,.sb-item.active{background:rgba(255,255,255,.12);color:#fff}
+.sb-item svg{flex-shrink:0}
+.sb-footer{padding:14px;border-top:1px solid rgba(255,255,255,.1)}
+.sb-user{display:flex;align-items:center;gap:10px;padding:8px}
+.sb-avatar{width:36px;height:36px;background:rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:14px;flex-shrink:0}
+.sb-name{font-size:13px;font-weight:600;color:#fff}
+.sb-role{font-size:11px;color:rgba(255,255,255,.5)}
+.btn-logout{width:100%;margin-top:8px;padding:8px;background:rgba(255,255,255,.08);border:none;border-radius:8px;color:rgba(255,255,255,.7);font-size:13px;cursor:pointer;font-family:inherit}
+.btn-logout:hover{background:rgba(255,255,255,.15);color:#fff}
+
+/* MAIN */
+.main{min-height:100vh;display:flex;flex-direction:column}
+.topbar{background:var(--white);border-bottom:1px solid var(--border);padding:0 28px;height:62px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.tb-title{font-size:17px;font-weight:700;color:var(--navy)}
+.tb-actions{display:flex;align-items:center;gap:10px}
+.content{padding:28px;flex:1}
+
+/* TILE GRID (home screen like mobile) */
+.welcome-section{margin-bottom:24px}
+.welcome-name{font-size:24px;font-weight:800;color:var(--navy)}
+.welcome-sub{color:var(--muted);font-size:14px;margin-top:2px}
+.tile-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.tile{background:#fff;border-radius:14px;padding:18px;display:flex;align-items:center;gap:14px;cursor:pointer;box-shadow:var(--card-shadow);border:1px solid var(--border);transition:.15s}
+.tile:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.1)}
+.tile-icon{width:48px;height:48px;border-radius:12px;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.tile-icon svg{color:var(--navy)}
+.tile-title{font-size:15px;font-weight:700;color:var(--navy)}
+.tile-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.tile-arrow{margin-left:auto;color:var(--muted);opacity:.5}
+
+/* CARDS */
+.card{background:#fff;border-radius:14px;border:1px solid var(--border);box-shadow:var(--card-shadow);overflow:hidden;margin-bottom:20px}
+.card-hd{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:15px;font-weight:700;color:var(--navy)}
+.card-body{padding:22px}
+
+/* STATS */
+.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:24px}
+.stat{background:#fff;border-radius:12px;padding:20px;border:1px solid var(--border);box-shadow:var(--card-shadow)}
+.stat-lbl{font-size:12px;color:var(--muted);font-weight:500;margin-bottom:6px}
+.stat-val{font-size:28px;font-weight:800;color:var(--navy)}
+.stat-sub{font-size:11px;color:var(--muted);margin-top:3px}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;font-weight:600;color:var(--muted);padding:10px 14px;border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:.04em}
+td{padding:13px 14px;border-bottom:1px solid var(--border);font-size:13px}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafbfc}
+
+/* BADGES */
+.badge{display:inline-flex;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.b-green{background:#DCFCE7;color:#15803D}
+.b-orange{background:#FEF3C7;color:#B45309}
+.b-red{background:#FEE2E2;color:#B91C1C}
+.b-blue{background:#DBEAFE;color:#1D4ED8}
+.b-grey{background:#F1F5F9;color:#475569}
+.b-navy{background:#EAF0F8;color:#1B3A5C}
+
+/* BUTTONS */
+.btn{padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:none;font-family:inherit;transition:.12s;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:var(--navy);color:#fff}.btn-primary:hover{background:var(--navy2)}
+.btn-orange{background:var(--orange);color:#fff}.btn-orange:hover{opacity:.9}
+.btn-outline{background:#fff;color:var(--navy);border:1.5px solid var(--border)}.btn-outline:hover{border-color:var(--navy)}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-danger{background:var(--red);color:#fff}
+.btn-success{background:var(--green);color:#fff}
+
+/* FORMS */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fg{margin-bottom:14px}
+.fg label{display:block;font-size:12px;font-weight:600;color:var(--navy);margin-bottom:5px}
+.fg input,.fg select,.fg textarea{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit;color:var(--text);background:#fff}
+.fg input:focus,.fg select:focus{outline:none;border-color:var(--navy)}
+
+/* MODAL */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;align-items:center;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:#fff;border-radius:16px;padding:28px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.18)}
+.modal-lg{max-width:720px}
+.modal-title{font-size:17px;font-weight:700;color:var(--navy);margin-bottom:20px}
+.modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+
+/* CODE CARD */
+.code-card{background:var(--bg);border-radius:10px;padding:14px 18px;margin-bottom:12px}
+.code-lbl{font-size:11px;font-weight:600;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em}
+.code-val{font-size:26px;font-weight:800;color:var(--navy);letter-spacing:.12em}
+
+/* PLAN BANNER */
+.plan-banner{border-radius:12px;padding:14px 16px;margin-bottom:20px;display:flex;align-items:flex-start;gap:10px}
+.plan-banner.warning{background:#FEF3C7;border:1px solid #F59E0B}
+.plan-banner.danger{background:#FEE2E2;border:1px solid var(--red)}
+
+/* SPINNER */
+.spinner{width:30px;height:30px;border:3px solid var(--border);border-top-color:var(--navy);border-radius:50%;animation:spin .7s linear infinite;margin:40px auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-wrap{display:flex;align-items:center;justify-content:center;min-height:200px}
+.empty{text-align:center;padding:50px 20px;color:var(--muted)}
+.empty-ico{font-size:44px;margin-bottom:14px;opacity:.4}
+.empty-title{font-size:15px;font-weight:600;color:var(--navy);margin-bottom:6px}
+
+/* TOAST */
+.toast{position:fixed;bottom:22px;right:22px;background:var(--navy);color:#fff;padding:13px 18px;border-radius:10px;font-size:13px;font-weight:500;z-index:9999;transform:translateY(80px);opacity:0;transition:.3s;max-width:320px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.ok{background:var(--green)}
+.toast.err{background:var(--red)}
+
+/* TOGGLE SWITCH */
+.toggle-wrap{display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg);border-radius:10px;margin-bottom:14px}
+.toggle{position:relative;width:42px;height:22px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;cursor:pointer;inset:0;background:#ccc;border-radius:22px;transition:.25s}
+.toggle-slider:before{content:"";position:absolute;height:16px;width:16px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.25s}
+input:checked+.toggle-slider{background:var(--navy)}
+input:checked+.toggle-slider:before{transform:translateX(20px)}
+.toggle-info{flex:1}
+.toggle-title{font-size:13px;font-weight:600;color:var(--navy)}
+.toggle-sub{font-size:11px;color:var(--muted);margin-top:1px}
+
+/* GEOFENCE */
+#geo-fields{display:none;margin-top:10px;padding:12px;background:#fff;border-radius:8px;border:1px solid var(--border)}
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="auth-screen">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">TF</div>
+      <div>
+        <div class="auth-logo-name">TeamFlow</div>
+        <div class="auth-logo-sub">Employer Dashboard</div>
+      </div>
+    </div>
+    <div class="auth-title">Welcome back</div>
+    <div class="auth-sub">Sign in with your TeamFlow employer email and PIN</div>
+    <div class="fld"><label>Email address</label><input type="email" id="em" placeholder="you@company.com"></div>
+    <div class="fld"><label>6-digit PIN</label><input type="password" id="pin" placeholder="••••••" maxlength="6" inputmode="numeric"></div>
+    <button class="btn-login" onclick="doLogin()">Sign in</button>
+    <div class="auth-err" id="auth-err"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+<div class="layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-icon">TF</div>
+      <div class="sb-logo-text">TeamFlow</div>
+    </div>
+    <nav class="sb-nav">
+      <div class="sb-label">Main</div>
+      <button class="sb-item active" onclick="goHome()">
+        <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Home
+      </button>
+      <div class="sb-label">Workforce</div>
+      <button class="sb-item" onclick="showPage('team')">
+        <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>My Team
+      </button>
+      <button class="sb-item" onclick="showPage('invite')">
+        <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>Invite Employee
+      </button>
+      <div class="sb-label">Projects</div>
+      <button class="sb-item" onclick="showPage('projects')">
+        <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>Projects & Scheduling
+      </button>
+      <button class="sb-item" onclick="showPage('schedule')">
+        <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Schedule
+      </button>
+      <button class="sb-item" onclick="showPage('attendance')">
+        <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Attendance
+      </button>
+      <div class="sb-label">Finance</div>
+      <button class="sb-item" onclick="showPage('timesheets')">
+        <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Timesheets
+      </button>
+      <button class="sb-item" onclick="showPage('payments')">
+        <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Payment History
+      </button>
+      <button class="sb-item" onclick="showPage('reports')">
+        <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Reports
+      </button>
+      <div class="sb-label">Organisation</div>
+      <button class="sb-item" onclick="showPage('linkedorgs')">
+        <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>Linked Organisations
+      </button>
+      <button class="sb-item" onclick="showPage('payrules')">
+        <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Pay Rate Rules
+      </button>
+      <button class="sb-item" onclick="showPage('settings')">
+        <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings
+      </button>
+    </nav>
+    <div class="sb-footer">
+      <div class="sb-user">
+        <div class="sb-avatar" id="sb-avatar">?</div>
+        <div><div class="sb-name" id="sb-name">...</div><div class="sb-role">Employer</div></div>
+      </div>
+      <button class="btn-logout" onclick="doLogout()">Sign out</button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="topbar">
+      <div class="tb-title" id="tb-title">Home</div>
+      <div class="tb-actions" id="tb-actions"></div>
+    </div>
+    <div class="content" id="content">
+      <div class="loading-wrap"><div class="spinner"></div></div>
+    </div>
+  </main>
+</div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Modals -->
+<div class="overlay" id="m-project"><div class="modal modal-lg" id="m-project-inner"></div></div>
+<div class="overlay" id="m-invite"><div class="modal" id="m-invite-inner"></div></div>
+<div class="overlay" id="m-confirm"><div class="modal" id="m-confirm-inner"></div></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, collection, getDocs, doc, getDoc, addDoc, updateDoc, deleteDoc, query, where, orderBy, limit, Timestamp, FieldValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-functions.js";
+
+const firebaseApp = initializeApp({
+  apiKey: "AIzaSyCHHdVvtEtpsjFcyy57QrsvoPAsIynbN_A",
+  authDomain: "teamflow-app-54283.firebaseapp.com",
+  databaseURL: "https://teamflow-app-54283-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "teamflow-app-54283",
+  storageBucket: "teamflow-app-54283.firebasestorage.app",
+  messagingSenderId: "422012650704",
+  appId: "1:422012650704:web:d22e03b6fa0c87a6b58ad5"
+});
+const auth = getAuth(firebaseApp);
+const db = getFirestore(firebaseApp);
+const fns = getFunctions(firebaseApp, "europe-west1");
+
+// ── State ──────────────────────────────────────────────────────────────────
+let orgId = null, orgData = null, userName = "";
+
+// ── Auth ───────────────────────────────────────────────────────────────────
+onAuthStateChanged(auth, async user => {
+  if (user) {
+    let tok = await user.getIdTokenResult(true);
+    let c = tok.claims;
+    // If claims are missing, refresh them
+    if (!c.orgId) {
+      try {
+        const rfn = httpsCallable(fns, "refreshClaims");
+        await rfn();
+        await user.getIdToken(true);
+        tok = await user.getIdTokenResult(true);
+        c = tok.claims;
+      } catch(_) {}
+    }
+    if (c.role !== "admin" && c.role !== "super_admin") {
+      await signOut(auth);
+      showErr("Employer accounts only.");
+      return;
+    }
+    orgId = c.orgId;
+    if (!orgId) {
+      setContent(`<div class="empty" style="margin:60px auto;max-width:400px">
+        <div class="empty-ico">⚠️</div>
+        <div class="empty-title">Session needs refresh</div>
+        <p style="margin-bottom:16px">Please sign out and sign back in to complete setup.</p>
+        <button class="btn btn-primary" onclick="doLogout()">Sign out & refresh</button>
+      </div>`);
+      document.getElementById("auth-screen").style.display = "none";
+      document.getElementById("app").style.display = "block";
+      return;
+    }
+    userName = c.name || user.email || "Admin";
+    document.getElementById("sb-name").textContent = userName;
+    document.getElementById("sb-avatar").textContent = userName[0].toUpperCase();
+    document.getElementById("auth-screen").style.display = "none";
+    document.getElementById("app").style.display = "block";
+    loadOrgData().then(goHome);
+  } else {
+    document.getElementById("auth-screen").style.display = "flex";
+    document.getElementById("app").style.display = "none";
+  }
+});
+
+window.doLogin = async () => {
+  const em = document.getElementById("em").value.trim();
+  const pin = document.getElementById("pin").value.trim();
+  const err = document.getElementById("auth-err");
+  err.textContent = "";
+  if (!em || !pin) { err.textContent = "Enter email and PIN."; return; }
+  try {
+    await signInWithEmailAndPassword(auth, em, pin);
+  } catch(e) {
+    err.textContent = e.code === "auth/invalid-credential" ? "Invalid email or PIN." : e.message;
+  }
+};
+window.doLogout = () => signOut(auth);
+
+// ── Org data ───────────────────────────────────────────────────────────────
+async function loadOrgData() {
+  try {
+    const fn = httpsCallable(fns, "getOrgData");
+    const res = await fn();
+    orgData = res.data;
+  } catch(_) {}
+}
+
+// ── Routing ────────────────────────────────────────────────────────────────
+const titles = {
+  home:"Home", team:"My Team", invite:"Invite Employee",
+  projects:"Projects & Scheduling", schedule:"Schedule",
+  attendance:"Attendance", timesheets:"Timesheets",
+  payments:"Payment History", reports:"Reports",
+  linkedorgs:"Linked Organisations", payrules:"Pay Rate Rules", settings:"Settings"
+};
+
+function setContent(html) { document.getElementById("content").innerHTML = html; }
+function setTitle(t) { document.getElementById("tb-title").textContent = t; }
+function setActions(html) { document.getElementById("tb-actions").innerHTML = html; }
+function loading() { setContent("<div class='loading-wrap'><div class='spinner'></div></div>"); }
+
+function setActive(page) {
+  document.querySelectorAll(".sb-item").forEach(el => el.classList.remove("active"));
+  const items = document.querySelectorAll(".sb-item");
+  items.forEach(el => {
+    if (el.getAttribute("onclick") && el.getAttribute("onclick").includes(`'${page}'`)) {
+      el.classList.add("active");
+    }
+  });
+}
+
+window.goHome = () => {
+  document.querySelectorAll(".sb-item").forEach(el => el.classList.remove("active"));
+  document.querySelector(".sb-item").classList.add("active");
+  setTitle("Home");
+  setActions("");
+  loadHome();
+};
+
+window.showPage = (page) => {
+  setActive(page);
+  setTitle(titles[page] || page);
+  setActions("");
+  switch(page) {
+    case "team": loadTeam(); break;
+    case "invite": loadInvite(); break;
+    case "projects": loadProjects(); break;
+    case "schedule": loadSchedule(); break;
+    case "attendance": loadAttendance(); break;
+    case "timesheets": loadTimesheets(); break;
+    case "payments": loadPayments(); break;
+    case "reports": loadReports(); break;
+    case "linkedorgs": loadLinkedOrgs(); break;
+    case "payrules": loadPayRules(); break;
+    case "settings": loadSettings(); break;
+  }
+};
+
+// ── Toast ──────────────────────────────────────────────────────────────────
+function toast(msg, type="") {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.className = "toast " + type;
+  setTimeout(() => t.classList.add("show"), 10);
+  setTimeout(() => t.classList.remove("show"), 3500);
+}
+function showErr(msg) { toast(msg, "err"); }
+function showOk(msg) { toast(msg, "ok"); }
+window.showOk = showOk; window.showErr = showErr;
+
+// ── HOME ───────────────────────────────────────────────────────────────────
+async function loadHome() {
+  loading();
+  try {
+    const usersSnap = await getDocs(query(collection(db,"users"), where("orgId","==",orgId), where("active","==",true)));
+    const empCount = usersSnap.size;
+    const plan = orgData?.plan || "free";
+    const limits = {free:5,starter:20,basic:50,standard:100,pro:150,business:300,enterprise:999999};
+    const planLimit = limits[plan] || 5;
+    const pct = Math.round(empCount/planLimit*100);
+
+    let banner = "";
+    if (pct >= 80 && planLimit < 999999) {
+      const isLimit = empCount >= planLimit;
+      banner = `<div class="plan-banner ${isLimit?"danger":"warning"}">
+        <span style="font-size:18px">${isLimit?"⚠️":"ℹ️"}</span>
+        <div>
+          <div style="font-weight:600;font-size:13px">${isLimit?"Employee limit reached":"Approaching employee limit"} (${empCount}/${planLimit})</div>
+          <div style="font-size:12px;margin-top:2px">Upgrade your plan to add more employees.</div>
+        </div>
+      </div>`;
+    }
+
+    const tiles = [
+      {id:"team",    icon:"team",    title:"My Team",               sub:"View and manage your team"},
+      {id:"invite",  icon:"invite",  title:"Invite Employee",       sub:"Generate invitation codes"},
+      {id:"payments",icon:"pay",     title:"Payment History",       sub:"View payments and invoices"},
+      {id:"projects",icon:"proj",    title:"Projects & Scheduling", sub:"Assign employees to projects"},
+      {id:"schedule",icon:"sched",   title:"Schedule",              sub:"Upload and distribute schedules"},
+      {id:"reports", icon:"rep",     title:"Reports",               sub:"Download monthly timesheets"},
+      {id:"linkedorgs",icon:"link",  title:"Linked Organisations",  sub:"Manage contractors and agencies"},
+      {id:"settings",icon:"set",     title:"Settings",              sub:"Codes, plan and account"},
+    ];
+
+    const svgs = {
+      team:`<svg width="22" height="22" fill="none" stroke="#1B3A5C" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+      invite:`<svg width="22" height="22" fill="none" stroke="#1B3A5C" stroke-width="2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>`,
+      pay:`<svg width="22" height="22" fill="none" stroke="#1B3A5C" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`,
+      proj:`<svg width="22" height="22" fill="none" stroke="#1B3A5C" stroke-width="2" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>`,
+      sched:`<svg width="22" height="22" fill="none" stroke="#1B3A5C" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+      rep:`<svg width="22" height="22" fill="none" stroke="#1B3A5C" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>`,
+      link:`<svg width="22" height="22" fill="none" stroke="#1B3A5C" stroke-width="2" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`,
+      set:`<svg width="22" height="22" fill="none" stroke="#1B3A5C" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+    };
+
+    const arrowSvg = `<svg class="tile-arrow" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>`;
+
+    setContent(`
+      ${banner}
+      <div class="welcome-section">
+        <div class="welcome-name">Welcome, ${userName}</div>
+        <div class="welcome-sub">Employer Dashboard</div>
+      </div>
+      <div class="stat-row">
+        <div class="stat"><div class="stat-lbl">Employees</div><div class="stat-val">${empCount}</div><div class="stat-sub">${pct}% of ${planLimit} plan limit</div></div>
+        <div class="stat"><div class="stat-lbl">Plan</div><div class="stat-val" style="font-size:20px;text-transform:capitalize">${plan}</div><div class="stat-sub" style="text-transform:capitalize">${orgData?.subscriptionStatus||""}</div></div>
+        <div class="stat"><div class="stat-lbl">Company</div><div class="stat-val" style="font-size:18px">${orgData?.name||""}</div><div class="stat-sub">Code: ${orgData?.companyCode||""}</div></div>
+      </div>
+      <div class="tile-grid">
+        ${tiles.map(t => `
+          <div class="tile" onclick="showPage('${t.id}')">
+            <div class="tile-icon">${svgs[t.icon]||""}</div>
+            <div><div class="tile-title">${t.title}</div><div class="tile-sub">${t.sub}</div></div>
+            ${arrowSvg}
+          </div>`).join("")}
+      </div>
+    `);
+  } catch(e) {
+    setContent(`<div class="empty"><div class="empty-ico">⚠️</div><div class="empty-title">Failed to load</div><p>${e.message}</p></div>`);
+  }
+}
+
+// ── MY TEAM ────────────────────────────────────────────────────────────────
+async function loadTeam() {
+  loading();
+  setActions(`<button class="btn btn-primary btn-sm" onclick="showPage('invite')">+ Invite Employee</button>`);
+  try {
+    const fn = httpsCallable(fns, "getOrgUsers");
+    const res = await fn();
+    const users = res.data.users || [];
+    window._team = users;
+    const hasCo = users.some(u => u.contractorName);
+    setContent(`
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Team Members (${users.length})</div></div>
+        <div>
+          ${users.length === 0 ? `<div class="empty"><div class="empty-ico">👥</div><div class="empty-title">No employees yet</div><p>Share your employee code to invite team members</p></div>` :
+          `<table><thead><tr><th>Name</th><th>Email</th>${hasCo?"<th>Company</th>":""}<th>Role</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+          ${users.map(u => `<tr>
+            <td style="font-weight:600">${esc(u.name)||"—"}</td>
+            <td style="color:var(--muted)">${esc(u.email)||"—"}</td>
+            ${hasCo?`<td style="color:var(--muted);font-size:12px">${esc(u.contractorName)||"—"}</td>`:""}
+            <td><span class="badge b-navy">${esc(u.role)||"employee"}</span></td>
+            <td><span class="badge ${u.active===false?"b-grey":"b-green"}">${u.active===false?"Inactive":"Active"}</span></td>
+            <td>${u.role!=="admin" && !u.contractorName ? `<button class="btn btn-outline btn-sm" onclick="removeEmp('${esc(u.userId||u.id)}')">Remove</button>`:""}</td>
+          </tr>`).join("")}
+          </tbody></table>`}
+        </div>
+      </div>
+    `);
+  } catch(e) { setContent(`<div class="empty"><div class="empty-ico">⚠️</div><div class="empty-title">${esc(e.message)}</div></div>`); }
+}
+
+window.removeEmp = async (uid) => {
+  const name = ((window._team || []).find(u => (u.userId||u.id) === uid) || {}).name || "this person";
+  if (!confirm(`Remove ${name} from your organisation?`)) return;
+  try {
+    await httpsCallable(fns, "deleteEmployee")({ userId: uid });
+    showOk(`${name} removed`);
+    loadTeam();
+  } catch(e) { showErr(e.message); }
+};
+
+// ── INVITE ─────────────────────────────────────────────────────────────────
+async function loadInvite() {
+  loading();
+  // Tabs: Single Invite | Bulk Upload
+  setContent(`
+    <div style="max-width:900px">
+      <!-- Tab buttons -->
+      <div style="display:flex;gap:0;margin-bottom:24px;border:1.5px solid var(--border);border-radius:10px;overflow:hidden;width:fit-content">
+        <button id="tab-single" onclick="switchInviteTab('single')" style="padding:10px 24px;font-size:13px;font-weight:600;border:none;cursor:pointer;background:var(--navy);color:#fff;font-family:inherit">
+          👤 Single Invite
+        </button>
+        <button id="tab-bulk" onclick="switchInviteTab('bulk')" style="padding:10px 24px;font-size:13px;font-weight:600;border:none;cursor:pointer;background:#fff;color:var(--navy);font-family:inherit">
+          👥 Bulk Upload
+        </button>
+      </div>
+
+      <!-- Single Invite Tab -->
+      <div id="inv-single" style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Single Invite</div></div>
+          <div class="card-body">
+            <p style="font-size:13px;color:var(--muted);margin-bottom:18px">Fill in the employee details and generate a personal invitation code.</p>
+            <div class="fg"><label>Full Name *</label><input type="text" id="inv-name" placeholder="Employee full name"></div>
+            <div class="fg"><label>Email (optional)</label><input type="email" id="inv-email" placeholder="employee@company.com"></div>
+            <div class="fg"><label>Phone (optional)</label><input type="tel" id="inv-phone" placeholder="+32 ..."></div>
+            <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="inviteEmp()">Generate Invitation Code</button>
+            <div id="inv-result" style="margin-top:16px"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Registration Codes</div></div>
+          <div class="card-body">
+            <p style="font-size:13px;color:var(--muted);margin-bottom:18px">Share these codes with employees to let them join your organisation.</p>
+            <div class="code-card">
+              <div class="code-lbl">Employee Code</div>
+              <div style="display:flex;align-items:center;gap:10px">
+                <div class="code-val" id="emp-code">...</div>
+                <button class="btn btn-outline btn-sm" onclick="copyText(document.getElementById('emp-code').textContent)">Copy</button>
+              </div>
+            </div>
+            <div class="code-card">
+              <div class="code-lbl">Site Manager Code</div>
+              <div style="display:flex;align-items:center;gap:10px">
+                <div class="code-val" id="sm-code">...</div>
+                <button class="btn btn-outline btn-sm" onclick="copyText(document.getElementById('sm-code').textContent)">Copy</button>
+              </div>
+            </div>
+            <div class="code-card">
+              <div class="code-lbl">Company Code</div>
+              <div style="display:flex;align-items:center;gap:10px">
+                <div class="code-val" id="co-code">...</div>
+                <button class="btn btn-outline btn-sm" onclick="copyText(document.getElementById('co-code').textContent)">Copy</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bulk Upload Tab -->
+      <div id="inv-bulk" style="display:none">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+          <div class="card">
+            <div class="card-hd"><div class="card-title">Bulk Upload</div></div>
+            <div class="card-body">
+              <p style="font-size:13px;color:var(--muted);margin-bottom:16px">
+                1. Download the employee list template<br>
+                2. Fill in names, emails and phone numbers<br>
+                3. Upload the completed file
+              </p>
+              <div style="display:flex;gap:8px;margin-bottom:18px">
+                <button class="btn btn-outline btn-sm" onclick="downloadBulkTemplate('excel')">📥 Excel Template</button>
+                <button class="btn btn-outline btn-sm" onclick="downloadBulkTemplate('csv')">📥 CSV Template</button>
+              </div>
+              <div style="border:2px dashed var(--border);border-radius:10px;padding:24px;text-align:center;background:var(--bg)">
+                <input type="file" id="bulk-file" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleBulkFile()">
+                <div style="font-size:32px;margin-bottom:8px">📂</div>
+                <div style="font-weight:600;color:var(--navy);margin-bottom:6px">Drop your employee list here</div>
+                <div style="font-size:12px;color:var(--muted);margin-bottom:14px">Excel (.xlsx) or CSV with Name, Email, Phone columns</div>
+                <button class="btn btn-primary" onclick="document.getElementById('bulk-file').click()">Choose File</button>
+              </div>
+              <div id="bulk-preview" style="margin-top:16px"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hd"><div class="card-title">Bulk Upload Results</div></div>
+            <div id="bulk-results" style="padding:20px">
+              <div class="empty" style="padding:30px 0">
+                <div class="empty-ico" style="font-size:32px">📋</div>
+                <div class="empty-title">No file uploaded yet</div>
+                <p>Upload your employee list to see results here</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `);
+  // Load codes
+  if (orgData) {
+    document.getElementById("emp-code").textContent = orgData.employeeCode || "—";
+    document.getElementById("sm-code").textContent = orgData.siteManagerCode || "—";
+    document.getElementById("co-code").textContent = orgData.companyCode || "—";
+  }
+}
+
+window.switchInviteTab = (tab) => {
+  const isSingle = tab === "single";
+  document.getElementById("inv-single").style.display = isSingle ? "grid" : "none";
+  document.getElementById("inv-bulk").style.display = isSingle ? "none" : "block";
+  document.getElementById("tab-single").style.background = isSingle ? "var(--navy)" : "#fff";
+  document.getElementById("tab-single").style.color = isSingle ? "#fff" : "var(--navy)";
+  document.getElementById("tab-bulk").style.background = isSingle ? "#fff" : "var(--navy)";
+  document.getElementById("tab-bulk").style.color = isSingle ? "var(--navy)" : "#fff";
+};
+
+window.inviteEmp = async () => {
+  const name = document.getElementById("inv-name").value.trim();
+  if (!name) { showErr("Name is required"); return; }
+  try {
+    const res = await httpsCallable(fns, "inviteEmployee")({
+      name, email: document.getElementById("inv-email").value.trim()||null,
+      phone: document.getElementById("inv-phone").value.trim()||null,
+    });
+    const code = res.data.code;
+    document.getElementById("inv-result").innerHTML = `
+      <div style="background:#DCFCE7;border:1px solid #86EFAC;border-radius:10px;padding:14px">
+        <div style="font-weight:600;color:#15803D;margin-bottom:4px">✓ Invitation created!</div>
+        <div style="font-size:13px;color:#166534">${name} can register using code: <strong style="font-size:16px;letter-spacing:.05em">${code}</strong></div>
+        <button class="btn btn-outline btn-sm" style="margin-top:10px" onclick="copyText('${code}')">Copy Code</button>
+      </div>`;
+    document.getElementById("inv-name").value = "";
+    document.getElementById("inv-email").value = "";
+    document.getElementById("inv-phone").value = "";
+  } catch(e) { showErr(e.message); }
+};
+
+window.downloadBulkTemplate = (type) => {
+  if (type === "csv") {
+    const csv = "Full Name,Email,Phone (optional)\n" + Array(20).fill('"","",""').join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"}));
+    a.download = "Employee_List_Template.csv";
+    a.click();
+    showOk("CSV template downloaded!");
+  } else {
+    // For Excel, create a simple CSV with xlsx extension hint
+    const csv = "Full Name,Email,Phone (optional)\n" + Array(20).fill('"","",""').join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"}));
+    a.download = "Employee_List_Template.csv";
+    a.click();
+    showOk("Template downloaded! For Excel format, use the mobile app.");
+  }
+};
+
+window.handleBulkFile = async () => {
+  const file = document.getElementById("bulk-file").files[0];
+  if (!file) return;
+  const preview = document.getElementById("bulk-preview");
+  preview.innerHTML = `<div style="font-size:13px;color:var(--muted)">📄 ${file.name} — Reading...</div>`;
+  
+  try {
+    const text = await file.text();
+    const lines = text.trim().split("\n").filter(l => l.trim());
+    const start = lines[0].toLowerCase().includes("name") ? 1 : 0;
+    const employees = [];
+    for (let i = start; i < lines.length; i++) {
+      const parts = lines[i].split(",").map(p => p.trim().replace(/^"|"$/g,""));
+      const name = parts[0]; const email = parts[1]; const phone = parts[2];
+      if (name) employees.push({name, email, phone});
+    }
+    
+    if (employees.length === 0) { showErr("No employees found in file"); return; }
+    
+    preview.innerHTML = `<div style="background:#DBEAFE;border:1px solid #93C5FD;border-radius:8px;padding:12px;margin-bottom:10px">
+      <div style="font-weight:600;color:#1D4ED8">${employees.length} employees found</div>
+    </div>`;
+    
+    // Show preview table
+    document.getElementById("bulk-results").innerHTML = `
+      <div style="padding:16px">
+        <div style="font-weight:600;color:var(--navy);margin-bottom:12px">${employees.length} employees ready to invite</div>
+        <div style="max-height:200px;overflow-y:auto;margin-bottom:14px">
+          <table><thead><tr><th>Name</th><th>Email</th><th>Phone</th></tr></thead><tbody>
+          ${employees.slice(0,10).map(e => `<tr><td>${e.name}</td><td>${e.email||"—"}</td><td>${e.phone||"—"}</td></tr>`).join("")}
+          ${employees.length>10?`<tr><td colspan="3" style="color:var(--muted);text-align:center">...and ${employees.length-10} more</td></tr>`:""}
+          </tbody></table>
+        </div>
+        <button class="btn btn-primary" onclick="sendBulkInvites(${JSON.stringify(employees).replace(/</g,"&lt;")})">
+          Send ${employees.length} Invitations
+        </button>
+      </div>
+    `;
+  } catch(e) { showErr("Failed to read file: " + e.message); }
+};
+
+window.sendBulkInvites = async (employees) => {
+  const results = document.getElementById("bulk-results");
+  results.innerHTML = `<div style="padding:20px;text-align:center"><div class="spinner"></div><div style="margin-top:10px;color:var(--muted);font-size:13px">Sending invitations...</div></div>`;
+  
+  try {
+    const fn = httpsCallable(fns, "bulkInviteEmployees");
+    const res = await fn({ employees });
+    const sent = res.data.results || [];
+    const success = sent.filter(r => r.success).length;
+    const failed = sent.filter(r => !r.success).length;
+    
+    results.innerHTML = `
+      <div style="padding:16px">
+        <div style="background:#DCFCE7;border:1px solid #86EFAC;border-radius:8px;padding:12px;margin-bottom:14px">
+          <div style="font-weight:600;color:#15803D">✓ ${success} invitations sent successfully!</div>
+          ${failed>0?`<div style="font-size:12px;color:#B91C1C;margin-top:4px">${failed} failed</div>`:""}
+        </div>
+        <table><thead><tr><th>Name</th><th>Code</th><th>Status</th></tr></thead><tbody>
+        ${sent.map(r => `<tr>
+          <td>${r.name}</td>
+          <td style="font-weight:700;letter-spacing:.05em">${r.code||"—"}</td>
+          <td><span class="badge ${r.success?"b-green":"b-red"}">${r.success?"Sent":"Failed"}</span></td>
+        </tr>`).join("")}
+        </tbody></table>
+      </div>
+    `;
+    showOk(`${success} invitations sent!`);
+  } catch(e) { 
+    results.innerHTML = `<div style="padding:20px"><div class="empty-ico">⚠️</div><p>${e.message}</p></div>`;
+    showErr(e.message); 
+  }
+};
+
+window.copyText = text => {
+  navigator.clipboard.writeText(text).then(() => showOk("Copied: " + text));
+};
+
+// ── PROJECTS ───────────────────────────────────────────────────────────────
+async function loadProjects() {
+  loading();
+  setActions(`<button class="btn btn-primary btn-sm" onclick="openCreateProject()">+ New Project</button>`);
+  try {
+    const fn = httpsCallable(fns, "getProjects");
+    const res = await fn();
+    const projects = res.data.projects || [];
+    window._projects = projects;
+
+    setContent(`
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-title">Projects (${projects.length})</div>
+        </div>
+        <div>
+          ${projects.length === 0 ? `<div class="empty">
+            <div class="empty-ico">📁</div>
+            <div class="empty-title">No projects yet</div>
+            <p>Create your first project to assign employees and send schedules</p>
+            <button class="btn btn-primary" style="margin-top:14px" onclick="openCreateProject()">+ Create Project</button>
+          </div>` :
+          `<table><thead><tr><th>Project</th><th>Date</th><th>Location</th><th>Shift</th><th>Assigned</th><th>Geofencing</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+          ${projects.map(p => `<tr>
+            <td style="font-weight:600">${p.name||"—"}</td>
+            <td>${p.date||"—"}</td>
+            <td style="color:var(--muted);font-size:12px">${p.location||"—"}</td>
+            <td>${p.startTime&&p.endTime?p.startTime+" – "+p.endTime:"—"}</td>
+            <td>${(p.assignments||[]).length}</td>
+            <td><span class="badge ${p.geofencingEnabled?"b-green":"b-grey"}">${p.geofencingEnabled?"On":"Off"}</span></td>
+            <td><span class="badge ${p.status==="sent"?"b-green":"b-blue"}">${p.status||"draft"}</span></td>
+            <td style="white-space:nowrap">
+              <button class="btn btn-outline btn-sm" onclick="openEditProject('${p.projectId||p.id}')">Edit</button>
+              ${p.status!=="sent"?`<button class="btn btn-primary btn-sm" style="margin-left:4px" onclick="sendSched('${p.projectId||p.id}','${(p.name||"").replace(/'/g,"\'")}')">Send</button>`:""}
+            </td>
+          </tr>`).join("")}
+          </tbody></table>`}
+        </div>
+      </div>
+    `);
+  } catch(e) { setContent(`<div class="empty"><div class="empty-ico">⚠️</div><div class="empty-title">${e.message}</div></div>`); }
+}
+
+window.openCreateProject = () => {
+  const m = document.getElementById("m-project-inner");
+  m.innerHTML = `
+    <div class="modal-title">New Project</div>
+    <div class="form-grid">
+      <div class="fg"><label>Project Name *</label><input type="text" id="cp-name" placeholder="e.g. Site A - Night Shift"></div>
+      <div class="fg"><label>Date</label><input type="date" id="cp-date" value="${new Date().toISOString().slice(0,10)}"></div>
+    </div>
+    <div class="fg"><label>Location</label><input type="text" id="cp-loc" placeholder="e.g. Brussels HQ"></div>
+    <div class="form-grid">
+      <div class="fg"><label>Start Time</label><input type="time" id="cp-start"></div>
+      <div class="fg"><label>End Time</label><input type="time" id="cp-end"></div>
+    </div>
+    <div class="fg"><label>Notes</label><textarea id="cp-notes" rows="2" style="resize:vertical"></textarea></div>
+    <div class="toggle-wrap">
+      <label class="toggle"><input type="checkbox" id="cp-geo" onchange="toggleGeo()"><span class="toggle-slider"></span></label>
+      <div class="toggle-info"><div class="toggle-title">Enable Geofencing</div><div class="toggle-sub">Auto-detect employee arrivals and exits at work site</div></div>
+    </div>
+    <div id="geo-fields">
+      <div class="fg">
+        <label>Work Site Address</label>
+        <div style="display:flex;gap:8px">
+          <input type="text" id="cp-geo-addr" placeholder="Enter address to geocode" style="flex:1">
+          <button class="btn btn-outline btn-sm" onclick="geocodeAddr()">Locate</button>
+          <button class="btn btn-outline btn-sm" onclick="useMyLoc()">My Location</button>
+        </div>
+      </div>
+      <div class="form-grid" id="coord-row" style="display:none">
+        <div class="fg"><label>Latitude</label><input type="number" id="cp-lat" step="0.000001" readonly style="background:var(--bg)"></div>
+        <div class="fg"><label>Longitude</label><input type="number" id="cp-lng" step="0.000001" readonly style="background:var(--bg)"></div>
+      </div>
+      <div class="fg"><label>Radius: <strong id="radius-lbl">200m</strong></label>
+        <input type="range" id="cp-radius" min="50" max="500" step="50" value="200" oninput="document.getElementById('radius-lbl').textContent=this.value+'m'" style="width:100%;accent-color:var(--navy)">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeM('m-project')">Cancel</button>
+      <button class="btn btn-primary" onclick="createProject()">Create Project</button>
+    </div>
+  `;
+  document.getElementById("m-project").classList.add("open");
+};
+
+window.toggleGeo = () => {
+  document.getElementById("geo-fields").style.display = document.getElementById("cp-geo").checked ? "block" : "none";
+};
+
+window.geocodeAddr = async () => {
+  const addr = document.getElementById("cp-geo-addr").value.trim();
+  if (!addr) { showErr("Enter address first"); return; }
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(addr)}`);
+    const d = await r.json();
+    if (d.length > 0) {
+      document.getElementById("cp-lat").value = parseFloat(d[0].lat).toFixed(6);
+      document.getElementById("cp-lng").value = parseFloat(d[0].lon).toFixed(6);
+      document.getElementById("coord-row").style.display = "grid";
+      showOk("Location found!");
+    } else showErr("Address not found");
+  } catch(e) { showErr("Geocoding failed"); }
+};
+
+window.useMyLoc = () => {
+  if (!navigator.geolocation) { showErr("Geolocation not supported"); return; }
+  navigator.geolocation.getCurrentPosition(pos => {
+    document.getElementById("cp-lat").value = pos.coords.latitude.toFixed(6);
+    document.getElementById("cp-lng").value = pos.coords.longitude.toFixed(6);
+    document.getElementById("coord-row").style.display = "grid";
+    showOk("Location captured!");
+  }, () => showErr("Could not get location"));
+};
+
+window.createProject = async () => {
+  const name = document.getElementById("cp-name").value.trim();
+  if (!name) { showErr("Project name required"); return; }
+  const geo = document.getElementById("cp-geo").checked;
+  const lat = parseFloat(document.getElementById("cp-lat")?.value||0);
+  const lng = parseFloat(document.getElementById("cp-lng")?.value||0);
+  try {
+    await httpsCallable(fns, "createProject")({
+      name, date: document.getElementById("cp-date").value,
+      location: document.getElementById("cp-loc").value.trim(),
+      startTime: document.getElementById("cp-start").value,
+      endTime: document.getElementById("cp-end").value,
+      notes: document.getElementById("cp-notes").value.trim(),
+      geofencingEnabled: geo,
+      geofenceLat: geo&&lat ? lat : null,
+      geofenceLng: geo&&lng ? lng : null,
+      geofenceRadius: geo ? parseInt(document.getElementById("cp-radius").value) : null,
+      geofenceAddress: geo ? document.getElementById("cp-geo-addr").value.trim() : null,
+    });
+    closeM("m-project");
+    showOk("Project created!");
+    loadProjects();
+  } catch(e) { showErr(e.message); }
+};
+
+window.openEditProject = async (pid) => {
+  const m = document.getElementById("m-project-inner");
+  m.innerHTML = `<div class="modal-title">Edit Project</div><div class="loading-wrap"><div class="spinner"></div></div>`;
+  document.getElementById("m-project").classList.add("open");
+  try {
+    const fn = httpsCallable(fns, "getProjects");
+    const res = await fn();
+    const p = res.data.projects.find(x => (x.projectId||x.id) === pid);
+    if (!p) throw new Error("Project not found");
+    // Use getOrgUsers to include linked contractor employees
+    const usersRes = await httpsCallable(fns, "getOrgUsers")();
+    const allEmp = (usersRes.data.users || []).map(u => ({
+      id: u.userId, ...u,
+      contractorName: u.contractorName || null
+    }));
+    const assigned = p.assignments||[];
+    const assignedIds = assigned.map(a => a.userId);
+
+    m.innerHTML = `
+      <div class="modal-title">Edit: ${p.name||""}</div>
+      <div class="form-grid">
+        <div class="fg"><label>Project Name</label><input type="text" id="ep-name" value="${p.name||""}"></div>
+        <div class="fg"><label>Date</label><input type="date" id="ep-date" value="${p.date||""}"></div>
+      </div>
+      <div class="fg"><label>Location</label><input type="text" id="ep-loc" value="${p.location||""}"></div>
+      <div class="form-grid">
+        <div class="fg"><label>Start Time</label><input type="time" id="ep-start" value="${p.startTime||""}"></div>
+        <div class="fg"><label>End Time</label><input type="time" id="ep-end" value="${p.endTime||""}"></div>
+      </div>
+      <div style="margin-bottom:14px">
+        <div style="font-size:12px;font-weight:600;color:var(--navy);margin-bottom:8px;margin-top:4px">GEOFENCING</div>
+        <div class="toggle-wrap" style="margin-bottom:10px">
+          <label class="toggle"><input type="checkbox" id="ep-geo" ${p.geofencingEnabled?"checked":""} onchange="toggleEpGeo()"><span class="toggle-slider"></span></label>
+          <div class="toggle-info"><div class="toggle-title">Enable Geofencing</div><div class="toggle-sub">Auto check-in/out when employees enter/leave work site</div></div>
+        </div>
+        <div id="ep-geo-fields" style="display:${p.geofencingEnabled?"block":"none"};padding:10px;background:var(--bg);border-radius:8px;margin-bottom:10px">
+          <div class="fg">
+            <label>Work Site Address</label>
+            <div style="display:flex;gap:8px">
+              <input type="text" id="ep-geo-addr" value="${p.geofenceAddress||""}" placeholder="Enter address" style="flex:1">
+              <button class="btn btn-outline btn-sm" onclick="geocodeAddrEdit()">Locate</button>
+              <button class="btn btn-outline btn-sm" onclick="useMyLocEdit()">My Location</button>
+            </div>
+          </div>
+          <div class="form-grid" id="ep-coord-row" style="display:${p.geofenceLat?"grid":"none"}">
+            <div class="fg"><label>Latitude</label><input type="number" id="ep-lat" value="${p.geofenceLat||""}" step="0.000001" readonly style="background:#f9f9f9"></div>
+            <div class="fg"><label>Longitude</label><input type="number" id="ep-lng" value="${p.geofenceLng||""}" step="0.000001" readonly style="background:#f9f9f9"></div>
+          </div>
+          <div class="fg"><label>Radius: <strong id="ep-radius-lbl">${p.geofenceRadius||200}m</strong></label>
+            <input type="range" id="ep-radius" min="50" max="500" step="50" value="${p.geofenceRadius||200}" 
+              oninput="document.getElementById('ep-radius-lbl').textContent=this.value+'m'" 
+              style="width:100%;accent-color:var(--navy)">
+          </div>
+        </div>
+      </div>
+      <div style="margin-bottom:14px">
+        <div style="font-size:12px;font-weight:600;color:var(--navy);margin-bottom:8px">ASSIGN EMPLOYEES</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;max-height:220px;overflow-y:auto">
+          ${allEmp.map(e => `
+            <label style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1.5px solid ${assignedIds.includes(e.id)?"var(--navy)":"var(--border)"};border-radius:8px;cursor:pointer;background:${assignedIds.includes(e.id)?"#EAF0F8":"#fff"};transition:.15s" 
+              onmouseover="this.style.borderColor='var(--navy)'" onmouseout="this.style.borderColor=this.querySelector('input').checked?'var(--navy)':'var(--border)'">
+              <input type="checkbox" value="${esc(e.id)}" data-name="${esc(e.name||"")}" data-role="${esc(e.role||"employee")}" 
+                ${assignedIds.includes(e.id)?"checked":""} 
+                onchange="this.closest('label').style.borderColor=this.checked?'var(--navy)':'var(--border)';this.closest('label').style.background=this.checked?'#EAF0F8':'#fff'">
+              <span style="font-size:12px;font-weight:500">${esc(e.name||e.email||"")}${e.contractorName?`<span style="display:block;font-size:10px;color:var(--muted)">${esc(e.contractorName)}</span>`:""}</span>
+              <span class="badge b-navy" style="font-size:10px;margin-left:auto">${esc(e.role||"")}</span>
+            </label>`).join("")}
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeM('m-project')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveProject('${pid}')">Save Changes</button>
+      </div>
+    `;
+  } catch(e) {
+    m.innerHTML = `<div class="empty"><div class="empty-ico">⚠️</div><div class="empty-title">${e.message}</div></div>`;
+  }
+};
+
+window.toggleEpGeo = () => {
+  const cb = document.getElementById("ep-geo");
+  document.getElementById("ep-geo-fields").style.display = cb.checked ? "block" : "none";
+};
+
+window.geocodeAddrEdit = async () => {
+  const addr = document.getElementById("ep-geo-addr").value.trim();
+  if (!addr) { showErr("Enter address first"); return; }
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(addr)}`);
+    const d = await r.json();
+    if (d.length > 0) {
+      document.getElementById("ep-lat").value = parseFloat(d[0].lat).toFixed(6);
+      document.getElementById("ep-lng").value = parseFloat(d[0].lon).toFixed(6);
+      document.getElementById("ep-coord-row").style.display = "grid";
+      showOk("Location found!");
+    } else showErr("Address not found");
+  } catch(e) { showErr("Geocoding failed"); }
+};
+
+window.useMyLocEdit = () => {
+  if (!navigator.geolocation) { showErr("Geolocation not supported"); return; }
+  navigator.geolocation.getCurrentPosition(pos => {
+    document.getElementById("ep-lat").value = pos.coords.latitude.toFixed(6);
+    document.getElementById("ep-lng").value = pos.coords.longitude.toFixed(6);
+    document.getElementById("ep-coord-row").style.display = "grid";
+    showOk("Location captured!");
+  }, () => showErr("Could not get location"));
+};
+
+window.saveProject = async pid => {
+  const cbs = document.querySelectorAll("#m-project-inner input[type=checkbox]:checked");
+  const assignments = Array.from(cbs).map(cb => ({
+    userId: cb.value, name: cb.dataset.name, role: cb.dataset.role,
+    startTime: document.getElementById("ep-start").value,
+    endTime: document.getElementById("ep-end").value,
+  }));
+  const geo = document.getElementById("ep-geo")?.checked || false;
+  const lat = parseFloat(document.getElementById("ep-lat")?.value||0);
+  const lng = parseFloat(document.getElementById("ep-lng")?.value||0);
+  try {
+    await httpsCallable(fns, "updateProject")({
+      projectId: pid,
+      name: document.getElementById("ep-name").value.trim(),
+      date: document.getElementById("ep-date").value,
+      location: document.getElementById("ep-loc").value.trim(),
+      geofencingEnabled: geo,
+      geofenceLat: geo&&lat ? lat : null,
+      geofenceLng: geo&&lng ? lng : null,
+      geofenceRadius: geo ? parseInt(document.getElementById("ep-radius")?.value||200) : null,
+      geofenceAddress: geo ? document.getElementById("ep-geo-addr")?.value.trim() : null,
+      assignments,
+    });
+    closeM("m-project"); showOk("Saved!"); loadProjects();
+  } catch(e) { showErr(e.message); }
+};
+
+window.sendSched = async (pid, name) => {
+  if (!confirm(`Send schedule for "${name}" to all assigned employees?`)) return;
+  try {
+    await httpsCallable(fns, "sendProjectSchedule")({ projectId: pid });
+    showOk("Schedule sent!"); loadProjects();
+  } catch(e) { showErr(e.message); }
+};
+
+// ── SCHEDULE ───────────────────────────────────────────────────────────────
+async function loadSchedule() {
+  loading();
+  setActions(`<button class="btn btn-primary btn-sm" onclick="downloadExcelTemplate()">📥 Download Template</button>`);
+  try {
+    const fn = httpsCallable(fns, "getSchedules");
+    const res = await fn();
+    const schedules = res.data.schedules || [];
+    setContent(`
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-hd"><div class="card-title">Upload Schedule</div></div>
+        <div class="card-body">
+          <p style="font-size:13px;color:var(--muted);margin-bottom:16px">
+            1. Download the Excel template<br>
+            2. Fill in employee names and shift times<br>
+            3. Upload the completed file below
+          </p>
+          <div style="display:flex;gap:10px;margin-bottom:20px">
+            <button class="btn btn-outline" onclick="downloadExcelTemplate()">📥 Download Excel Template</button>
+          </div>
+          <div style="border:2px dashed var(--border);border-radius:12px;padding:28px;text-align:center;background:var(--bg)" 
+            ondragover="event.preventDefault()" ondrop="handleDrop(event)">
+            <input type="file" id="sched-file" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleFileSelect()">
+            <div style="font-size:36px;margin-bottom:10px">📂</div>
+            <div style="font-weight:700;color:var(--navy);margin-bottom:6px">Drop your schedule file here</div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:16px">Supports Excel (.xlsx) and CSV files</div>
+            <button class="btn btn-primary" onclick="document.getElementById('sched-file').click()">Choose File</button>
+          </div>
+          <div id="upload-preview" style="margin-top:16px"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-title">Schedule History (${schedules.length})</div>
+        </div>
+        <div>
+          ${schedules.length === 0 ? 
+            `<div class="empty"><div class="empty-ico">📅</div><div class="empty-title">No schedules yet</div><p>Download the template, fill it in and upload it to create your first schedule</p></div>` :
+            `<table><thead><tr><th>Date</th><th>Entries</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead><tbody>
+            ${schedules.map(s => `<tr>
+              <td style="font-weight:600">${s.date||s.weekStart||"—"}</td>
+              <td>${(s.entries||[]).length} shifts</td>
+              <td><span class="badge ${s.status==="published"?"b-green":"b-orange"}">${s.status||"draft"}</span></td>
+              <td style="color:var(--muted);font-size:12px">${s.createdAt?new Date(s.createdAt).toLocaleDateString():"—"}</td>
+              <td>
+                ${s.status!=="published"?`<button class="btn btn-primary btn-sm" onclick="sendScheduleFromHistory('${s.id}')">Send to All</button>`:"<span class='badge b-green'>Sent</span>"}
+              </td>
+            </tr>`).join("")}
+            </tbody></table>`
+          }
+        </div>
+      </div>
+    `);
+  } catch(e) { setContent(`<div class="empty"><div class="empty-ico">⚠️</div><div class="empty-title">${e.message}</div></div>`); }
+}
+
+window.downloadExcelTemplate = async () => {
+  try {
+    const fn = httpsCallable(fns, "getScheduleTemplate");
+    const res = await fn({});
+    if (res.data && (res.data.xlsx || res.data.base64)) {
+      // Convert base64 to blob and download
+      const binary = atob(res.data.xlsx || res.data.base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      const blob = new Blob([bytes], {type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "teamflow-schedule-template.xlsx";
+      a.click();
+      showOk("Template downloaded!");
+    } else if (res.data && res.data.url) {
+      window.open(res.data.url);
+    } else {
+      showErr("Template not available. Please use the mobile app to download the template.");
+    }
+  } catch(e) { showErr("Could not download template: " + e.message); }
+};
+
+window.handleDrop = (e) => {
+  e.preventDefault();
+  const file = e.dataTransfer.files[0];
+  if (file) processScheduleFile(file);
+};
+
+window.handleFileSelect = () => {
+  const file = document.getElementById("sched-file").files[0];
+  if (file) processScheduleFile(file);
+};
+
+window.processScheduleFile = async (file) => {
+  const preview = document.getElementById("upload-preview");
+  preview.innerHTML = `<div style="padding:12px;background:var(--bg);border-radius:8px;margin-bottom:12px">
+    <div style="font-weight:600;color:var(--navy)">📄 ${file.name}</div>
+    <div style="font-size:12px;color:var(--muted)">${(file.size/1024).toFixed(1)} KB</div>
+  </div>`;
+  
+  try {
+    // Read file as base64
+    const base64 = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = e => resolve(e.target.result.split(",")[1]);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+    
+    preview.innerHTML += `<div style="color:var(--muted);font-size:13px;margin-bottom:10px">Uploading...</div>`;
+    
+    const fn = httpsCallable(fns, "uploadSchedule");
+    const res = await fn({ 
+      fileName: file.name, 
+      base64Data: base64,
+      date: new Date().toISOString().slice(0,10)
+    });
+    
+    const count = res.data.rowCount || 0;
+    preview.innerHTML = `<div style="background:#DCFCE7;border:1px solid #86EFAC;border-radius:10px;padding:16px">
+      <div style="font-weight:600;color:#15803D;margin-bottom:6px">✓ Schedule uploaded successfully!</div>
+      <div style="font-size:13px;color:#166534">${count} shift entries processed</div>
+      <button class="btn btn-primary" style="margin-top:12px" onclick="loadSchedule()">View Schedule</button>
+    </div>`;
+    showOk("Schedule uploaded!");
+  } catch(e) { 
+    preview.innerHTML += `<div style="color:var(--red);font-size:13px">Upload failed: ${e.message}</div>`;
+    showErr(e.message); 
+  }
+};
+
+window.sendScheduleFromHistory = async (id) => {
+  if (!confirm("Send this schedule to all employees?")) return;
+  try {
+    await httpsCallable(fns, "distributeSchedule")({ scheduleId: id });
+    showOk("Schedule sent to all employees!"); loadSchedule();
+  } catch(e) { showErr(e.message); }
+};
+
+// ── ATTENDANCE ─────────────────────────────────────────────────────────────
+async function loadAttendance() {
+  loading();
+  const today = new Date();
+  const from = new Date(today.getFullYear(), today.getMonth(), 1).toISOString().slice(0,10);
+  const to = new Date(today.getFullYear(), today.getMonth()+1, 0).toISOString().slice(0,10);
+  setActions(`
+    <input type="date" id="at-from" value="${from}" style="padding:6px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:12px">
+    <span style="color:var(--muted);font-size:12px">to</span>
+    <input type="date" id="at-to" value="${to}" style="padding:6px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:12px">
+    <button class="btn btn-primary btn-sm" onclick="filterAtt()">Filter</button>
+  `);
+  window._atFrom = from; window._atTo = to;
+  await filterAtt(from, to);
+}
+
+window.filterAtt = async (f, t) => {
+  f = f || document.getElementById("at-from")?.value || window._atFrom;
+  t = t || document.getElementById("at-to")?.value || window._atTo;
+  try {
+    // The server returns our own check-ins and those of every company below us.
+    const res = await httpsCallable(fns, "getAttendance")({ from: f, to: t });
+    const rows = res.data.entries || [];
+    const multi = (res.data.orgs || []).length > 1;
+    const fmt = iso => iso ? new Date(iso).toTimeString().slice(0,5) : "—";
+    setContent(`
+      ${res.data.truncated?`<div class="plan-banner warning" style="margin-bottom:20px"><span>ℹ️</span><div style="font-weight:600;color:#B45309">Very many records: only part of the period is shown. Choose a shorter period.</div></div>`:""}
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-title">Attendance Records (${rows.length})</div>
+          <button class="btn btn-outline btn-sm" onclick="filterAtt()">Refresh</button>
+        </div>
+        <div>
+          ${rows.length === 0 ? `<div class="empty"><div class="empty-ico">📍</div><div class="empty-title">No attendance records for this period</div><p>Records appear when employees use the mobile app</p></div>` :
+          `<table><thead><tr><th>Employee</th>${multi?"<th>Company</th>":""}<th>Project</th><th>Date</th><th>Check In</th><th>Check Out</th><th>Hours</th><th>On Site</th><th>Method</th></tr></thead><tbody>
+          ${rows.map(r => `<tr>
+            <td style="font-weight:600">${esc(r.userName)||"—"}</td>
+            ${multi?`<td style="color:var(--muted);font-size:12px">${esc(r.orgName)||"—"}</td>`:""}
+            <td>${esc(r.projectName)||"—"}</td>
+            <td>${esc(r.date)||"—"}</td>
+            <td>${fmt(r.checkInTime)}</td>
+            <td>${fmt(r.checkOutTime)}</td>
+            <td style="font-weight:700">${r.roundedHours!=null?esc(r.roundedHours)+"h":"—"}</td>
+            <td>${r.checkInOnSite!=null?`<span class="badge ${r.checkInOnSite?"b-green":"b-red"}">${r.checkInOnSite?"On site":"Off site"}</span>`:"—"}</td>
+            <td><span class="badge ${r.autoCheckedIn?"b-blue":"b-grey"}">${r.autoCheckedIn?"Auto":"Manual"}</span></td>
+          </tr>`).join("")}
+          </tbody></table>`}
+        </div>
+      </div>
+    `);
+  } catch(e) { setContent(`<div class="empty"><div class="empty-ico">⚠️</div><div class="empty-title">${esc(e.message)}</div></div>`); }
+};
+
+// ── TIMESHEETS ─────────────────────────────────────────────────────────────
+async function loadTimesheets() {
+  loading();
+  const today = new Date();
+  const from = new Date(today.getFullYear(), today.getMonth(), 1).toISOString().slice(0,10);
+  const to = new Date(today.getFullYear(), today.getMonth()+1, 0).toISOString().slice(0,10);
+  setActions(`
+    <input type="date" id="ts-from" value="${from}" onchange="filterTs()" style="padding:6px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:12px">
+    <span style="color:var(--muted);font-size:12px">to</span>
+    <input type="date" id="ts-to" value="${to}" onchange="filterTs()" style="padding:6px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:12px">
+    <button class="btn btn-primary btn-sm" onclick="filterTs()">Filter</button>
+  `);
+  window._tsFrom = from; window._tsTo = to;
+  await filterTs(from, to);
+}
+
+// Status of an hours entry. The phone writes "status"; older web approvals
+// wrote the true/false fields, so both are understood.
+function tsStatus(r) {
+  if (r.status === "approved" || r.approved === true) return "approved";
+  if (r.status === "rejected" || r.rejected === true) return "rejected";
+  return "pending";
+}
+function esc(x) { return String(x ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function tsNum(v) { const n = Number(v); return Number.isFinite(n) ? String(Math.round(n*100)/100) : "0"; }
+function tsHours(r) { return tsNum(r.hoursWorked ?? r.hours ?? 0); }
+function tsKm(r) { return tsNum(r.kmDriven ?? r.km ?? 0); }
+function tsPlace(r) { return r.placeOfWork ?? r.location ?? ""; }
+function tsActions(id, st) {
+  const base = "border:none;cursor:pointer;border-radius:6px;padding:5px 10px;font-weight:600;";
+  if (st === "pending") return `
+    <button class="btn btn-sm" style="${base}background:#DCFCE7;color:#15803D" onclick="approveTs('${id}')">✓</button>
+    <button class="btn btn-sm" style="${base}background:#FEE2E2;color:var(--red);margin-left:4px" onclick="rejectTs('${id}')">✗</button>`;
+  if (st === "approved") return `<button class="btn btn-sm" style="${base}background:#FEF3C7;color:#B45309" title="Reject so the employee can correct and send it again" onclick="rejectTs('${id}')">Send back</button>`;
+  return `<button class="btn btn-sm" style="${base}background:#DCFCE7;color:#15803D" onclick="approveTs('${id}')">✓</button>`;
+}
+function tsBadge(st) {
+  return st === "approved" ? `<span class="badge b-green">Approved</span>`
+       : st === "rejected" ? `<span class="badge b-red">Rejected</span>`
+       : `<span class="badge b-orange">Pending</span>`;
+}
+
+window.filterTs = async (f, t) => {
+  f = f || document.getElementById("ts-from")?.value || window._tsFrom;
+  t = t || document.getElementById("ts-to")?.value || window._tsTo;
+  try {
+    // The server returns our own hours and those of every company below us.
+    const res = await httpsCallable(fns, "getTimesheets")({ from: f, to: t });
+    const rows = res.data.entries || [];
+    const multi = (res.data.orgs || []).length > 1;
+    window._tsRows = rows; window._tsMulti = multi;
+    const pending = rows.filter(r => tsStatus(r) === "pending").length;
+
+    const html = `
+      <div id="ts-content">
+      ${pending>0?`<div class="plan-banner warning" style="margin-bottom:20px"><span>⏳</span><div style="font-weight:600;color:#B45309">${pending} entries pending approval</div></div>`:""}
+      ${res.data.truncated?`<div class="plan-banner warning" style="margin-bottom:20px"><span>ℹ️</span><div style="font-weight:600;color:#B45309">Very many entries: only part of the period is shown. Choose a shorter period.</div></div>`:""}
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-title">Timesheets (${rows.length})</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-success btn-sm" onclick="approveAll()">Approve Selected</button>
+            <button class="btn btn-danger btn-sm" onclick="rejectAll()">Reject Selected</button>
+            <button class="btn btn-outline btn-sm" onclick="exportTs()">Export CSV</button>
+            <button class="btn btn-outline btn-sm" onclick="exportTsXlsx()">Export Excel</button>
+          </div>
+        </div>
+        <div>
+          ${rows.length === 0 ? `<div class="empty"><div class="empty-ico">⏱</div><div class="empty-title">No entries for this period</div></div>` :
+          `<table><thead><tr><th><input type="checkbox" onchange="selAll(this)"></th><th>Employee</th>${multi?"<th>Company</th>":""}<th>Date</th><th>Hours</th><th>Paid Hrs</th><th>KM</th><th>Location</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+          ${rows.map(r => { const st = tsStatus(r); return `<tr id="tr-${r.id}">
+            <td><input type="checkbox" class="ts-cb" value="${r.id}" ${st!=="pending"?"disabled":""}></td>
+            <td style="font-weight:600">${esc(r.userName)||"—"}</td>
+            ${multi?`<td style="color:var(--muted);font-size:12px">${esc(r.orgName)||"—"}</td>`:""}
+            <td>${esc(r.date)||"—"}</td>
+            <td style="font-weight:700">${tsHours(r)}h</td><td style="color:var(--green);font-weight:600">${r.paidHours!=null?tsNum(r.paidHours)+"h":"—"}</td>
+            <td>${tsKm(r)}${r.distanceUnit==="mi"?"mi":"km"}</td>
+            <td style="color:var(--muted);font-size:12px">${esc(tsPlace(r))||"—"}</td>
+            <td id="st-${r.id}">${tsBadge(st)}</td>
+            <td id="ac-${r.id}">${tsActions(r.id, st)}</td>
+          </tr>`; }).join("")}
+          </tbody></table>`}
+        </div>
+      </div>
+      </div>
+    `;
+    document.getElementById("content").innerHTML = html;
+  } catch(e) { setContent(`<div class="empty"><div class="empty-ico">⚠️</div><div class="empty-title">${e.message}</div></div>`); }
+};
+
+window.selAll = cb => document.querySelectorAll(".ts-cb:not(:disabled)").forEach(c => c.checked = cb.checked);
+
+// Approve or reject entries through the server, which checks that they
+// belong to your organisation and updates every field the phone reads.
+async function setTsStatus(ids, status) {
+  const fnName = status === "approved" ? "approveTimesheet" : "rejectTimesheet";
+  const res = await httpsCallable(fns, fnName)({ entryIds: ids });
+  const failed = new Set((res.data?.failed || []).map(f => f.entryId));
+  const done = ids.filter(id => !failed.has(id));
+  done.forEach(id => {
+    const st = document.getElementById("st-"+id); if (st) st.innerHTML = tsBadge(status === "approved" ? "approved" : "rejected");
+    const ac = document.getElementById("ac-"+id); if (ac) ac.innerHTML = tsActions(id, status);
+    const cb = document.querySelector(`.ts-cb[value="${id}"]`); if (cb) { cb.checked = false; cb.disabled = true; }
+    const row = (window._tsRows||[]).find(r => r.id === id);
+    if (row) { row.status = status; row.approved = status === "approved"; row.rejected = status === "rejected"; }
+  });
+  return { done: done.length, failed: failed.size };
+}
+
+window.approveTs = async id => {
+  try { await setTsStatus([id], "approved"); showOk("Approved!"); }
+  catch(e) { showErr(e.message); }
+};
+
+window.rejectTs = async id => {
+  try { await setTsStatus([id], "rejected"); showOk("Rejected"); }
+  catch(e) { showErr(e.message); }
+};
+
+window.approveAll = async () => {
+  const ids = Array.from(document.querySelectorAll(".ts-cb:checked")).map(c => c.value);
+  if (!ids.length) { showErr("Select entries first"); return; }
+  try {
+    const r = await setTsStatus(ids, "approved");
+    if (r.failed) showErr(`${r.done} approved, ${r.failed} not allowed`); else showOk(`${r.done} approved!`);
+  } catch(e) { showErr(e.message); }
+};
+
+window.rejectAll = async () => {
+  const ids = Array.from(document.querySelectorAll(".ts-cb:checked")).map(c => c.value);
+  if (!ids.length) { showErr("Select entries first"); return; }
+  if (!confirm(`Reject ${ids.length} selected ${ids.length === 1 ? "entry" : "entries"}?`)) return;
+  try {
+    const r = await setTsStatus(ids, "rejected");
+    if (r.failed) showErr(`${r.done} rejected, ${r.failed} not allowed`); else showOk(`${r.done} rejected`);
+  } catch(e) { showErr(e.message); }
+};
+
+function tsStatusText(r) { const st = tsStatus(r); return st === "approved" ? "Approved" : st === "rejected" ? "Rejected" : "Pending"; }
+
+window.exportTs = () => {
+  const rows = window._tsRows||[];
+  let csv = "Employee,Company,Date,Hours,Paid Hours,KM,Type,Location,Status\n";
+  rows.forEach(r => { csv += `"${String(r.userName||r.userId).replace(/"/g,'""')}","${String(r.orgName||"").replace(/"/g,'""')}","${r.date}","${tsHours(r)}","${r.paidHours!=null?tsNum(r.paidHours):""}","${tsKm(r)}","${r.type||""}","${String(tsPlace(r)).replace(/"/g,'""')}","${tsStatusText(r)}"\n`; });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+  a.download = "teamflow-timesheets.csv"; a.click();
+  showOk("Exported!");
+};
+
+function loadXlsxLib() {
+  return new Promise((resolve, reject) => {
+    if (window.XLSX) return resolve();
+    const s = document.createElement("script");
+    s.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+    s.onload = resolve;
+    s.onerror = () => reject(new Error("Could not load the Excel library"));
+    document.head.appendChild(s);
+  });
+}
+
+window.exportTsXlsx = async () => {
+  const rows = window._tsRows || [];
+  if (!rows.length) { showErr("No entries to export"); return; }
+  try {
+    await loadXlsxLib();
+    const header = ["Employee","Company","Date","Hours","Paid Hours","KM","Type","Location","Status"];
+    const data = rows.map(r => [
+      r.userName || r.userId, r.orgName || "", r.date || "", Number(tsHours(r)),
+      r.paidHours != null ? Number(r.paidHours) : "", Number(tsKm(r)),
+      r.type || "", tsPlace(r), tsStatusText(r)
+    ]);
+    const ws = XLSX.utils.aoa_to_sheet([header, ...data]);
+    ws["!cols"] = [{wch:26},{wch:22},{wch:12},{wch:8},{wch:11},{wch:8},{wch:10},{wch:26},{wch:11}];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Timesheets");
+    const f = document.getElementById("ts-from")?.value || window._tsFrom || "";
+    const t = document.getElementById("ts-to")?.value || window._tsTo || "";
+    XLSX.writeFile(wb, `teamflow-timesheets-${f}-${t}.xlsx`);
+    showOk("Excel file exported!");
+  } catch(e) { showErr(e.message); }
+};
+
+// ── PAYMENTS ───────────────────────────────────────────────────────────────
+async function loadPayments() {
+  loading();
+  try {
+    const fn = httpsCallable(fns, "getPaymentInvoices");
+    const res = await fn();
+    const invoices = res.data.invoices || [];
+    const plan = orgData?.plan || "free";
+    const status = orgData?.subscriptionStatus || "trial";
+    const trialEnd = orgData?.trialEndsAt;
+
+    // Status color and icon
+    const statusColors = {active:"#0D7A5F",trial:"#F59E0B",past_due:"#DC2626",canceled:"#6B7A8D"};
+    const statusIcons = {active:"✅",trial:"⏳",past_due:"⚠️",canceled:"❌"};
+    const statusColor = statusColors[status] || "#6B7A8D";
+    const statusIcon = statusIcons[status] || "ℹ️";
+
+    setContent(`
+      <!-- Subscription summary card -->
+      <div style="background:${statusColor}18;border:1px solid ${statusColor}44;border-radius:14px;padding:20px;margin-bottom:20px;display:flex;align-items:center;gap:16px">
+        <span style="font-size:32px">${statusIcon}</span>
+        <div style="flex:1">
+          <div style="font-size:17px;font-weight:800;color:var(--navy);text-transform:capitalize">${plan} Plan</div>
+          <div style="display:flex;gap:10px;margin-top:4px;flex-wrap:wrap">
+            <span class="badge" style="background:${statusColor}22;color:${statusColor};font-size:12px;text-transform:capitalize">${status}</span>
+            ${trialEnd?`<span style="font-size:12px;color:var(--muted)">Trial ends: ${new Date(trialEnd).toLocaleDateString()}</span>`:""}
+          </div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:11px;color:var(--muted);margin-bottom:2px">PLAN LIMIT</div>
+          <div style="font-size:20px;font-weight:800;color:var(--navy)">${{free:5,starter:20,basic:50,standard:100,pro:150,business:300,enterprise:"∞"}[plan]||5} employees</div>
+        </div>
+      </div>
+
+      <!-- Invoices -->
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-title">Invoices (${invoices.length})</div>
+        </div>
+        <div>
+          ${invoices.length === 0 ?
+            `<div class="empty">
+              <div class="empty-ico">🧾</div>
+              <div class="empty-title">No invoices yet</div>
+              <p>Invoices will appear here after your trial ends and your first payment is processed.</p>
+            </div>` :
+            `<table><thead><tr><th>Date</th><th>Amount</th><th>Status</th><th>Description</th><th>Invoice</th></tr></thead><tbody>
+            ${invoices.map(inv => `<tr>
+              <td>${inv.date?new Date(inv.date*1000).toLocaleDateString():"—"}</td>
+              <td style="font-weight:700">${inv.currency?.toUpperCase()||"EUR"} ${((inv.amount||0)/100).toFixed(2)}</td>
+              <td><span class="badge ${inv.status==="paid"?"b-green":inv.status==="open"?"b-orange":"b-red"}">${inv.status||"—"}</span></td>
+              <td style="font-size:12px;color:var(--muted)">${inv.description||"Subscription"}</td>
+              <td>${inv.invoice_pdf?`<a href="${inv.invoice_pdf}" target="_blank" style="color:var(--navy);font-weight:600;font-size:12px">Download PDF</a>`:inv.hosted_invoice_url?`<a href="${inv.hosted_invoice_url}" target="_blank" style="color:var(--navy);font-weight:600;font-size:12px">View Invoice</a>`:"—"}</td>
+            </tr>`).join("")}
+            </tbody></table>`
+          }
+        </div>
+      </div>
+    `);
+  } catch(e) { 
+    // Fallback to payment history if invoices not available
+    try {
+      const fn2 = httpsCallable(fns, "getPaymentHistory");
+      const res2 = await fn2();
+      const payments = res2.data.payments || [];
+      setContent(`
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Payment History (${payments.length})</div></div>
+          <div>
+            ${payments.length === 0 ? `<div class="empty"><div class="empty-ico">💳</div><div class="empty-title">No payments yet</div></div>` :
+            `<table><thead><tr><th>Date</th><th>Amount</th><th>Plan</th><th>Status</th></tr></thead><tbody>
+            ${payments.map(p => `<tr>
+              <td>${p.paidAt?new Date(p.paidAt).toLocaleDateString():"—"}</td>
+              <td style="font-weight:700">${p.currency||"EUR"} ${((p.amount||0)/100).toFixed(2)}</td>
+              <td style="text-transform:capitalize">${p.plan||"—"}</td>
+              <td><span class="badge ${p.status==="paid"?"b-green":"b-red"}">${p.status||"—"}</span></td>
+            </tr>`).join("")}
+            </tbody></table>`}
+          </div>
+        </div>
+      `);
+    } catch(e2) { setContent(`<div class="empty"><div class="empty-ico">⚠️</div><div class="empty-title">${e2.message}</div></div>`); }
+  }
+}
+
+// ── REPORTS ────────────────────────────────────────────────────────────────
+async function loadReports() {
+  loading();
+  const today = new Date();
+  const from = new Date(today.getFullYear(), today.getMonth(), 1).toISOString().slice(0,10);
+  const to = new Date(today.getFullYear(), today.getMonth()+1, 0).toISOString().slice(0,10);
+  setContent(`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Timesheet Report</div></div>
+        <div class="card-body">
+          <div class="fg"><label>From</label><input type="date" id="r-from" value="${from}"></div>
+          <div class="fg"><label>To</label><input type="date" id="r-to" value="${to}"></div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="exportReport('timesheets')">Export CSV</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Attendance Report</div></div>
+        <div class="card-body">
+          <div class="fg"><label>From</label><input type="date" id="ra-from" value="${from}"></div>
+          <div class="fg"><label>To</label><input type="date" id="ra-to" value="${to}"></div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="exportReport('attendance')">Export CSV</button>
+        </div>
+      </div>
+    </div>
+  `);
+}
+
+window.exportReport = async type => {
+  const isAtt = type === "attendance";
+  const from = document.getElementById(isAtt?"ra-from":"r-from").value;
+  const to = document.getElementById(isAtt?"ra-to":"r-to").value;
+  try {
+    let csv, a = document.createElement("a");
+    if (isAtt) {
+      const res = await httpsCallable(fns, "getAttendance")({ from, to });
+      const tm = iso => iso ? new Date(iso).toTimeString().slice(0,5) : "—";
+      const q = x => String(x ?? "").replace(/"/g,'""');
+      csv = "Employee,Company,Project,Date,Check In,Check Out,Hours,On Site\n";
+      (res.data.entries || []).slice().reverse().forEach(r => {
+        csv += `"${q(r.userName||r.userId)}","${q(r.orgName)}","${q(r.projectName)}","${r.date}","${tm(r.checkInTime)}","${tm(r.checkOutTime)}","${r.roundedHours??""}","${r.checkInOnSite?"Yes":"No"}"\n`;
+      });
+      a.download = `attendance-${from}-${to}.csv`;
+    } else {
+      const res = await httpsCallable(fns, "getTimesheets")({ from, to });
+      const list = (res.data.entries || []).slice().reverse();
+      csv = "Employee,Company,Date,Hours,Paid Hours,KM,Type,Location,Status\n";
+      list.forEach(r => {
+        csv += `"${String(r.userName||r.userId).replace(/"/g,'""')}","${String(r.orgName||"").replace(/"/g,'""')}","${r.date}","${tsHours(r)}","${r.paidHours!=null?tsNum(r.paidHours):""}","${tsKm(r)}","${r.type||""}","${String(tsPlace(r)).replace(/"/g,'""')}","${tsStatusText(r)}"\n`;
+      });
+      a.download = `timesheets-${from}-${to}.csv`;
+    }
+    a.href = URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+    a.click(); showOk("Exported!");
+  } catch(e) { showErr(e.message); }
+};
+
+// ── LINKED ORGS ────────────────────────────────────────────────────────────
+async function loadLinkedOrgs() {
+  loading();
+  setActions(`<button class="btn btn-primary btn-sm" onclick="document.getElementById('link-section').scrollIntoView({behavior:'smooth'})">+ Link Organisation</button>`);
+  try {
+    const fn = httpsCallable(fns, "getLinkedOrgs");
+    const res = await fn();
+    const orgs = res.data.linkedOrgs || [];
+    setContent(`
+      <!-- Link new org -->
+      <div class="card" style="margin-bottom:20px" id="link-section">
+        <div class="card-hd"><div class="card-title">Link to another company</div></div>
+        <div class="card-body">
+          <p style="font-size:13px;color:var(--muted);margin-bottom:16px">
+            Enter the <strong>Company Code</strong> of the company you want to link with.
+            Contractors and subcontractors enter the code of the company <strong>above</strong> them.
+            An employer can also enter a contractor's code. Every company finds its own
+            code in Settings → Registration Codes.
+          </p>
+          <div style="display:flex;gap:10px;align-items:flex-end">
+            <div class="fg" style="flex:1;margin:0">
+              <label>Company Code</label>
+              <input type="text" id="link-code" placeholder="e.g. TFQULANK" style="text-transform:uppercase;letter-spacing:.08em;font-weight:600" 
+                onkeydown="if(event.key==='Enter') linkOrg()">
+            </div>
+            <button class="btn btn-primary" style="white-space:nowrap" onclick="linkOrg()">Link Organisation</button>
+          </div>
+          <div id="link-err" style="color:var(--red);font-size:13px;margin-top:8px;display:none"></div>
+        </div>
+      </div>
+
+      <!-- Linked orgs list -->
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-title">Linked Organisations (${orgs.length})</div>
+          <button class="btn btn-outline btn-sm" onclick="loadLinkedOrgs()">↻ Refresh</button>
+        </div>
+        <div>
+          ${orgs.length === 0 ? 
+            `<div class="empty">
+              <div class="empty-ico">🔗</div>
+              <div class="empty-title">No linked organisations yet</div>
+              <p>Link contractors and agencies to manage their employees alongside your own team.</p>
+            </div>` :
+            `<table><thead><tr><th>Organisation</th><th>Type</th><th>Status</th></tr></thead><tbody>
+            ${orgs.map(o => `<tr>
+              <td style="font-weight:600">${o.name||"—"}</td>
+              <td><span class="badge b-navy" style="text-transform:capitalize">${o.type||"—"}</span></td>
+              <td><span class="badge b-green">✓ Linked</span></td>
+            </tr>`).join("")}
+            </tbody></table>`
+          }
+        </div>
+      </div>
+    `);
+  } catch(e) { setContent(`<div class="empty"><div class="empty-ico">⚠️</div><div class="empty-title">${e.message}</div></div>`); }
+}
+
+window.linkOrg = async () => {
+  const code = document.getElementById("link-code")?.value.trim().toUpperCase();
+  const errEl = document.getElementById("link-err");
+  if (!code) { 
+    if (errEl) { errEl.textContent = "Please enter a company code"; errEl.style.display="block"; }
+    return; 
+  }
+  try {
+    const res = await httpsCallable(fns, "linkToEmployer")({ employerCode: code });
+    const name = res.data?.employerName || "organisation";
+    showOk("Successfully linked to " + name);
+    loadLinkedOrgs();
+  } catch(e) { 
+    if (errEl) { errEl.textContent = e.message; errEl.style.display="block"; }
+    showErr(e.message); 
+  }
+};
+
+
+// ── PAY RATE RULES ─────────────────────────────────────────────────────────
+async function loadPayRules() {
+  loading();
+  try {
+    const fn = httpsCallable(fns, "getPayRules");
+    const res = await fn();
+    const rules = res.data.payRules || {};
+    const days = [
+      {key:"monday",label:"Monday"},{key:"tuesday",label:"Tuesday"},
+      {key:"wednesday",label:"Wednesday"},{key:"thursday",label:"Thursday"},
+      {key:"friday",label:"Friday"},{key:"saturday",label:"Saturday"},
+      {key:"sunday",label:"Sunday"}
+    ];
+    const presets = [1.0, 1.25, 1.5, 1.75, 2.0, 2.5];
+
+    setContent(`
+      <div style="max-width:680px">
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-hd">
+            <div class="card-title">Pay Rate Multipliers</div>
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+              <span style="font-size:13px;color:var(--muted)">Enable</span>
+              <div style="position:relative;width:42px;height:22px">
+                <input type="checkbox" id="pr-enabled" ${rules.enabled?"checked":""} style="opacity:0;width:0;height:0;position:absolute">
+                <span id="pr-slider" onclick="togglePrEnabled()" style="position:absolute;cursor:pointer;inset:0;background:${rules.enabled?"var(--navy)":"#ccc"};border-radius:22px;transition:.25s">
+                  <span style="position:absolute;height:16px;width:16px;left:${rules.enabled?"23":"3"}px;bottom:3px;background:#fff;border-radius:50%;transition:.25s"></span>
+                </span>
+              </div>
+            </label>
+          </div>
+          <div class="card-body">
+            <p style="font-size:13px;color:var(--muted);margin-bottom:20px">
+              Set pay multipliers for each day of the week. When enabled, TeamFlow automatically calculates 
+              <strong>paid hours</strong> for every timesheet entry and includes them in payroll exports.
+            </p>
+
+            <div style="margin-bottom:20px">
+              <div style="font-size:12px;font-weight:600;color:var(--navy);margin-bottom:12px;text-transform:uppercase;letter-spacing:.06em">Day of Week Multipliers</div>
+              ${days.map(d => {
+                const rate = rules[d.key] || (["saturday"].includes(d.key)?1.5:["sunday"].includes(d.key)?2.0:1.0);
+                return `<div style="margin-bottom:14px">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                    <span style="font-size:14px;font-weight:600;color:var(--navy)">${d.label}</span>
+                    <span style="font-size:14px;font-weight:800;color:var(--navy)" id="lbl-${d.key}">×${rate}</span>
+                  </div>
+                  <div style="display:grid;grid-template-columns:repeat(6,1fr) 56px;gap:6px">
+                    ${presets.map(p => `
+                      <button onclick="setRate('${d.key}',${p})" id="btn-${d.key}-${p.toString().replace('.','_')}"
+                        style="padding:8px 4px;border-radius:8px;border:1.5px solid ${Math.abs(rate-p)<0.01?"var(--navy)":"var(--border)"};
+                               background:${Math.abs(rate-p)<0.01?"var(--navy)":"#fff"};
+                               color:${Math.abs(rate-p)<0.01?"#fff":"var(--text)"};
+                               font-weight:700;font-size:12px;cursor:pointer">×${p===Math.floor(p)?p.toFixed(0):p}</button>
+                    `).join("")}
+                    <input type="number" id="custom-${d.key}" value="${rate}" step="0.05" min="1" max="5"
+                      onchange="setRate('${d.key}',parseFloat(this.value))"
+                      style="padding:6px;border:1.5px solid var(--border);border-radius:8px;font-size:12px;font-weight:600;text-align:center">
+                  </div>
+                </div>`;
+              }).join("")}
+            </div>
+
+            <div style="border-top:1px solid var(--border);padding-top:16px;margin-bottom:16px">
+              <div style="font-size:12px;font-weight:600;color:var(--navy);margin-bottom:12px;text-transform:uppercase;letter-spacing:.06em">Night Shift Bonus</div>
+              <div class="toggle-wrap" style="margin-bottom:12px">
+                <label class="toggle"><input type="checkbox" id="pr-night" ${rules.nightBonus>0?"checked":""}><span class="toggle-slider"></span></label>
+                <div class="toggle-info"><div class="toggle-title">Enable night shift bonus</div><div class="toggle-sub">Extra multiplier for hours worked at night</div></div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+                <div class="fg"><label>Night starts</label><input type="time" id="pr-nstart" value="${rules.nightStart||"22:00"}"></div>
+                <div class="fg"><label>Night ends</label><input type="time" id="pr-nend" value="${rules.nightEnd||"06:00"}"></div>
+                <div class="fg"><label>Bonus (×)</label><input type="number" id="pr-nbonus" value="${rules.nightBonus||0.2}" step="0.05" min="0" max="2"></div>
+              </div>
+            </div>
+
+            <div style="border-top:1px solid var(--border);padding-top:16px;margin-bottom:20px">
+              <div style="font-size:12px;font-weight:600;color:var(--navy);margin-bottom:12px;text-transform:uppercase;letter-spacing:.06em">Public Holidays</div>
+              <div style="display:flex;align-items:center;gap:12px">
+                <label style="font-size:14px;font-weight:600;color:var(--navy)">Holiday multiplier</label>
+                <input type="number" id="pr-holiday" value="${rules.holidayMultiplier||2.0}" step="0.25" min="1" max="5"
+                  style="width:80px;padding:8px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;font-weight:700;text-align:center">
+              </div>
+            </div>
+
+            <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="savePayRules()">Save Pay Rules</button>
+          </div>
+        </div>
+      </div>
+    `);
+    window._prRates = {};
+    days.forEach(d => {
+      window._prRates[d.key] = rules[d.key] || (d.key==="saturday"?1.5:d.key==="sunday"?2.0:1.0);
+    });
+  } catch(e) { setContent(`<div class="empty"><div class="empty-ico">⚠️</div><div class="empty-title">${e.message}</div></div>`); }
+}
+
+window.togglePrEnabled = () => {
+  const cb = document.getElementById("pr-enabled");
+  cb.checked = !cb.checked;
+  const slider = document.getElementById("pr-slider");
+  const dot = slider.querySelector("span");
+  slider.style.background = cb.checked ? "var(--navy)" : "#ccc";
+  dot.style.left = cb.checked ? "23px" : "3px";
+};
+
+window.setRate = (day, rate) => {
+  window._prRates = window._prRates || {};
+  window._prRates[day] = rate;
+  document.getElementById("lbl-"+day).textContent = "×"+rate;
+  document.getElementById("custom-"+day).value = rate;
+  // Update button styles
+  [1.0,1.25,1.5,1.75,2.0,2.5].forEach(p => {
+    const btn = document.getElementById("btn-"+day+"-"+p.toString().replace(".","_"));
+    if (btn) {
+      const sel = Math.abs(rate-p)<0.01;
+      btn.style.background = sel ? "var(--navy)" : "#fff";
+      btn.style.color = sel ? "#fff" : "var(--text)";
+      btn.style.borderColor = sel ? "var(--navy)" : "var(--border)";
+    }
+  });
+};
+
+window.savePayRules = async () => {
+  const rates = window._prRates || {};
+  const nightEnabled = document.getElementById("pr-night")?.checked;
+  try {
+    await httpsCallable(fns, "updatePayRules")({
+      payRules: {
+        enabled: document.getElementById("pr-enabled")?.checked || false,
+        ...rates,
+        nightStart: nightEnabled ? document.getElementById("pr-nstart")?.value : null,
+        nightEnd:   nightEnabled ? document.getElementById("pr-nend")?.value   : null,
+        nightBonus: nightEnabled ? parseFloat(document.getElementById("pr-nbonus")?.value||0.2) : 0,
+        holidayMultiplier: parseFloat(document.getElementById("pr-holiday")?.value||2.0),
+      }
+    });
+    showOk("Pay rules saved!");
+  } catch(e) { showErr(e.message); }
+};
+
+// ── SETTINGS ───────────────────────────────────────────────────────────────
+async function loadSettings() {
+  loading();
+  try {
+    if (!orgData) await loadOrgData();
+    const currencies = ["EUR","GBP","USD","RON","PLN","SEK","DKK","CHF"];
+    const savedCurrency = localStorage.getItem("tf_currency")||"EUR";
+    setContent(`
+      <div style="max-width:560px">
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-hd"><div class="card-title">Account</div></div>
+          <div style="padding:4px 0">
+            <div style="padding:14px 20px;border-bottom:1px solid var(--border)">
+              <div style="font-size:11px;font-weight:600;color:var(--muted);margin-bottom:2px">COMPANY</div>
+              <div style="font-size:15px;font-weight:700;color:var(--navy)">${orgData?.name||"—"}</div>
+            </div>
+            <div style="padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+              <div>
+                <div style="font-size:11px;font-weight:600;color:var(--muted);margin-bottom:2px">PLAN</div>
+                <div style="font-size:15px;font-weight:700;color:var(--navy);text-transform:capitalize">${orgData?.plan||"—"} <span class="badge ${orgData?.subscriptionStatus==="active"?"b-green":orgData?.subscriptionStatus==="trial"?"b-orange":"b-red"}" style="font-size:11px;text-transform:capitalize">${orgData?.subscriptionStatus||""}</span></div>
+              </div>
+            </div>
+            <div style="padding:14px 20px;display:flex;align-items:center;justify-content:space-between">
+              <div>
+                <div style="font-size:14px;font-weight:600;color:var(--navy)">Language</div>
+                <div style="font-size:12px;color:var(--muted)">Used in timesheets and reports</div>
+              </div>
+              <select style="padding:6px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:13px" onchange="showOk('Language saved')">
+                <option>English</option><option>Deutsch</option><option>Français</option>
+                <option>Nederlands</option><option>Español</option><option>Italiano</option>
+                <option>Polski</option><option>Română</option><option>Svenska</option><option>Türkçe</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-hd"><div class="card-title">Distance & Currency</div></div>
+          <div style="padding:4px 0">
+            <div style="padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+              <div style="font-size:14px;font-weight:600;color:var(--navy)">Distance unit</div>
+              <select style="padding:6px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:13px">
+                <option>Kilometres</option><option>Miles</option>
+              </select>
+            </div>
+            <div style="padding:14px 20px;display:flex;align-items:center;justify-content:space-between">
+              <div>
+                <div style="font-size:14px;font-weight:600;color:var(--navy)">Currency</div>
+                <div style="font-size:12px;color:var(--muted)">Billing and plan pricing</div>
+              </div>
+              <select id="currency-sel" style="padding:6px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:13px" onchange="saveCurrency(this.value)">
+                ${currencies.map(c=>`<option ${c===savedCurrency?"selected":""}>${c}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-hd"><div class="card-title">Registration Codes</div></div>
+          <div style="padding:12px 20px">
+            <div class="code-card">
+              <div class="code-lbl">Company Code</div>
+              <div style="display:flex;align-items:center;gap:10px">
+                <div class="code-val">${orgData?.companyCode||"—"}</div>
+                <button class="btn btn-outline btn-sm" onclick="copyText('${orgData?.companyCode||""}')">Copy</button>
+              </div>
+            </div>
+            <div class="code-card">
+              <div class="code-lbl">Employee Code</div>
+              <div style="display:flex;align-items:center;gap:10px">
+                <div class="code-val">${orgData?.employeeCode||"—"}</div>
+                <button class="btn btn-outline btn-sm" onclick="copyText('${orgData?.employeeCode||""}')">Copy</button>
+              </div>
+            </div>
+            <div class="code-card">
+              <div class="code-lbl">Site Manager Code</div>
+              <div style="display:flex;align-items:center;gap:10px">
+                <div class="code-val">${orgData?.siteManagerCode||"—"}</div>
+                <button class="btn btn-outline btn-sm" onclick="copyText('${orgData?.siteManagerCode||""}')">Copy</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <div style="padding:0 4px">
+            <a href="https://www.teamflowapp.io/terms.html" target="_blank" style="display:flex;align-items:center;justify-content:space-between;padding:16px 20px;text-decoration:none;border-bottom:1px solid var(--border)">
+              <span style="font-size:14px;font-weight:600;color:var(--navy)">Terms of Use & Privacy Policy</span>
+              <svg width="14" height="14" fill="none" stroke="var(--muted)" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </a>
+            <div style="padding:16px 20px;display:flex;align-items:center;justify-content:space-between">
+              <span style="font-size:14px;font-weight:600;color:var(--navy)">TeamFlow v1.0</span>
+              <span style="font-size:12px;color:var(--muted)">Web Dashboard</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <div style="padding:4px 0">
+            <button onclick="doLogout()" style="width:100%;padding:16px 20px;background:none;border:none;cursor:pointer;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border)">
+              <svg width="18" height="18" fill="none" stroke="var(--red)" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              <span style="font-size:14px;font-weight:600;color:var(--red)">Sign Out</span>
+            </button>
+            <button onclick="deleteAcct()" style="width:100%;padding:16px 20px;background:none;border:none;cursor:pointer;display:flex;align-items:center;gap:12px">
+              <svg width="18" height="18" fill="none" stroke="var(--red)" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+              <span style="font-size:14px;font-weight:600;color:var(--red)">Delete My Account</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    `);
+  } catch(e) { setContent(`<div class="empty"><div class="empty-ico">⚠️</div><div class="empty-title">${e.message}</div></div>`); }
+}
+
+window.saveCurrency = (c) => { localStorage.setItem("tf_currency", c); showOk("Currency saved: " + c); };
+window.deleteAcct = () => { if (confirm("Are you sure? This will permanently delete your account.")) showErr("Please use the mobile app to delete your account."); };
+
+// ── MODALS ─────────────────────────────────────────────────────────────────
+window.closeM = id => document.getElementById(id)?.classList.remove("open");
+document.addEventListener("click", e => { if (e.target.classList.contains("overlay")) e.target.classList.remove("open"); });
+</script>
+</body>
+</html>
