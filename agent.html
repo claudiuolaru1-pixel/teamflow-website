@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Blog Agent — TeamFlow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --navy:   #1B3A5C;
+  --green:  #0D7A5F;
+  --white:  #ffffff;
+  --bg:     #F7F9FC;
+  --card:   #ffffff;
+  --text:   #1a1a2e;
+  --muted:  #6B7280;
+  --border: #E5E7EB;
+  --radius: 12px;
+}
+
+body { font-family: 'Inter', sans-serif; color: var(--text); background: var(--bg); min-height: 100vh; }
+
+/* ── LOGIN ─────────────────────────────────────────────── */
+#login-screen {
+  position: fixed; inset: 0;
+  background: linear-gradient(135deg, var(--navy), #2A5080);
+  display: flex; align-items: center; justify-content: center; z-index: 1000;
+}
+.login-card {
+  background: #fff; border-radius: 20px; padding: 48px 40px;
+  width: 100%; max-width: 380px; text-align: center;
+  box-shadow: 0 20px 60px rgba(0,0,0,.25);
+}
+.login-logo {
+  width: 56px; height: 56px; background: var(--navy); border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; color: #fff; font-size: 20px; margin: 0 auto 20px;
+}
+.login-card h1 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+.login-card p  { font-size: 14px; color: var(--muted); margin-bottom: 28px; }
+.login-input {
+  width: 100%; padding: 12px 16px;
+  border: 2px solid var(--border); border-radius: 10px;
+  font-size: 15px; font-family: 'Inter', sans-serif;
+  outline: none; transition: border-color .2s; margin-bottom: 12px;
+}
+.login-input:focus { border-color: var(--navy); }
+.login-btn {
+  width: 100%; padding: 14px;
+  background: var(--navy); color: #fff; border: none;
+  border-radius: 10px; font-size: 15px; font-weight: 700;
+  cursor: pointer; font-family: 'Inter', sans-serif; transition: background .2s;
+}
+.login-btn:hover { background: #2A5080; }
+.login-error { color: #DC2626; font-size: 13px; margin-top: 10px; display: none; }
+
+/* ── HEADER ────────────────────────────────────────────── */
+#main-screen { display: none; }
+header { background: var(--navy); padding: 0 24px; }
+.header-inner {
+  max-width: 920px; margin: 0 auto; height: 60px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.header-logo { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 700; font-size: 17px; }
+.header-logo-mark {
+  width: 34px; height: 34px; background: rgba(255,255,255,.15); border-radius: 8px;
+  display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px;
+}
+.header-links a { color: rgba(255,255,255,.75); text-decoration: none; font-size: 13px; font-weight: 500; }
+.header-links a:hover { color: #fff; }
+
+/* ── MAIN ──────────────────────────────────────────────── */
+.container { max-width: 920px; margin: 0 auto; padding: 40px 24px; display: flex; flex-direction: column; gap: 32px; }
+.section-title { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+.section-sub   { font-size: 14px; color: var(--muted); margin-bottom: 20px; }
+
+/* ── TOPICS ────────────────────────────────────────────── */
+.topics-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media(min-width: 600px) { .topics-grid { grid-template-columns: 1fr 1fr; } }
+
+.topic-card {
+  background: var(--card); border: 2px solid var(--border); border-radius: var(--radius);
+  padding: 18px 20px; display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; transition: border-color .2s;
+}
+.topic-card.selected { border-color: var(--navy); background: #EFF6FF; }
+.topic-text { font-size: 14px; font-weight: 500; flex: 1; line-height: 1.5; }
+.topic-btn {
+  flex-shrink: 0; padding: 8px 16px;
+  background: var(--navy); color: #fff; border: none; border-radius: 8px;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  font-family: 'Inter', sans-serif; white-space: nowrap; transition: background .2s;
+}
+.topic-btn:hover { background: #2A5080; }
+.topic-btn:disabled { background: #9CA3AF; cursor: not-allowed; }
+
+/* ── GENERATOR ─────────────────────────────────────────── */
+#generator {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 32px; display: none;
+}
+.gen-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 24px; flex-wrap: wrap; gap: 12px;
+}
+.gen-header h2 { font-size: 18px; font-weight: 700; }
+.gen-status { font-size: 13px; font-weight: 600; padding: 6px 14px; border-radius: 100px; }
+.status-generating { background: #FEF3C7; color: #92400E; }
+.status-ready      { background: #ECFDF5; color: #065F46; }
+
+.gen-fields { display: grid; gap: 16px; }
+.field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+.field input, .field textarea, .field select {
+  width: 100%; padding: 10px 14px;
+  border: 1.5px solid var(--border); border-radius: 8px;
+  font-size: 14px; font-family: 'Inter', sans-serif;
+  outline: none; transition: border-color .2s; background: #fff;
+}
+.field input:focus, .field textarea:focus { border-color: var(--navy); }
+.field textarea { resize: vertical; line-height: 1.6; }
+#gen-content { min-height: 400px; }
+#gen-excerpt { min-height: 90px; }
+
+/* Social copy boxes */
+.fb-box {
+  background: #EFF6FF; border: 1.5px solid #BFDBFE; border-radius: 8px;
+  padding: 14px 16px; font-size: 14px; line-height: 1.7;
+  white-space: pre-wrap; min-height: 64px;
+}
+.li-box {
+  background: #F0F7FF; border: 1.5px solid #93C5FD; border-radius: 8px;
+  padding: 14px 16px; font-size: 14px; line-height: 1.7;
+  white-space: pre-wrap; min-height: 90px;
+}
+
+/* Publish / Discard */
+.gen-actions { display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+.btn-publish {
+  padding: 12px 28px; background: var(--green); color: #fff;
+  border: none; border-radius: 10px; font-size: 15px; font-weight: 700;
+  cursor: pointer; font-family: 'Inter', sans-serif; transition: background .2s;
+}
+.btn-publish:hover    { background: #0A6B52; }
+.btn-publish:disabled { background: #9CA3AF; cursor: not-allowed; }
+.btn-discard {
+  padding: 12px 20px; background: var(--bg); color: var(--text);
+  border: 1.5px solid var(--border); border-radius: 10px;
+  font-size: 14px; font-weight: 600; cursor: pointer;
+  font-family: 'Inter', sans-serif; transition: background .2s;
+}
+.btn-discard:hover { background: #E5E7EB; }
+
+/* ── PUBLISHED CARD (shown after publish) ───────────────── */
+#img-preview {
+  display: none; margin-top: 28px;
+  border: 2px solid #BFDBFE; border-radius: 14px; overflow: hidden;
+}
+.img-preview-header {
+  background: #EFF6FF; padding: 12px 18px;
+  font-size: 14px; font-weight: 700; color: var(--navy);
+  display: flex; align-items: center; gap: 8px;
+}
+.img-preview-body { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+#gen-img {
+  width: 100%; border-radius: 10px; display: none;
+  border: 1px solid var(--border);
+}
+.share-url-row { display: flex; gap: 8px; align-items: stretch; }
+.share-url-code {
+  flex: 1; min-width: 0; font-size: 12px; color: #1D4ED8;
+  background: #fff; padding: 9px 12px; border-radius: 7px;
+  border: 1.5px solid #BFDBFE; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; font-family: 'Inter', sans-serif;
+}
+.copy-btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+.cbtn {
+  padding: 9px 16px; background: #fff;
+  border: 1.5px solid var(--border); border-radius: 8px;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  font-family: 'Inter', sans-serif; transition: background .2s;
+}
+.cbtn:hover { background: #F3F4F6; }
+.cbtn.url { border-color: #BFDBFE; color: #1D4ED8; }
+.cbtn.fb  { border-color: #BFDBFE; color: #1D4ED8; }
+.cbtn.li  { border-color: #93C5FD; color: #0077B5; }
+
+/* Facebook post-to-page button */
+.cbtn.fb-post {
+  background: #1877F2; color: #fff; border-color: #1877F2; font-weight: 700;
+}
+.cbtn.fb-post:hover    { background: #1558b3; border-color: #1558b3; }
+.cbtn.fb-post:disabled { background: #9CA3AF; border-color: #9CA3AF; cursor: not-allowed; }
+
+/* ── LINKEDIN STATUS ────────────────────────────────────── */
+#li-status { display: none; padding: 10px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; margin-top: 12px; }
+#li-status.li-ok  { background: #ECFDF5; color: #065F46; }
+#li-status.li-err { background: #FEF2F2; color: #991B1B; }
+
+/* ── FACEBOOK STATUS ────────────────────────────────────── */
+#fb-status { display: none; padding: 10px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; margin-top: 8px; }
+#fb-status.fb-ok  { background: #ECFDF5; color: #065F46; }
+#fb-status.fb-err { background: #FEF2F2; color: #991B1B; }
+
+/* ── NEWSLETTER ─────────────────────────────────────────── */
+#nl-section {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 16px; padding: 28px; display: none;
+}
+
+/* ── PUBLISHED LIST ─────────────────────────────────────── */
+#published-section { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 32px; }
+.pub-list { display: flex; flex-direction: column; gap: 10px; }
+.pub-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 16px; background: var(--bg); border-radius: 10px;
+  gap: 12px; flex-wrap: wrap;
+}
+.pub-item-title { font-size: 14px; font-weight: 600; flex: 1; }
+.pub-item-meta  { font-size: 12px; color: var(--muted); }
+.pub-item-link  { font-size: 13px; font-weight: 600; color: var(--navy); text-decoration: none; }
+.pub-item-link:hover { text-decoration: underline; }
+.empty-state { font-size: 14px; color: var(--muted); padding: 16px 0; }
+
+/* ── TOAST ──────────────────────────────────────────────── */
+.toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: var(--text); color: #fff;
+  padding: 14px 20px; border-radius: 12px;
+  font-size: 14px; font-weight: 500; z-index: 9999;
+  transform: translateY(100px); opacity: 0; transition: .3s ease; max-width: 320px;
+}
+.toast.show    { transform: translateY(0); opacity: 1; }
+.toast.success { background: var(--green); }
+.toast.error   { background: #DC2626; }
+.toast.linkedin{ background: #0077B5; }
+</style>
+</head>
+<body>
+
+<!-- ── LOGIN ─────────────────────────────────────────────── -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">TF</div>
+    <h1>Blog Agent</h1>
+    <p>TeamFlow content management</p>
+    <input type="password" class="login-input" id="password-input"
+      placeholder="Enter password"
+      onkeydown="if(event.key==='Enter')login()">
+    <button class="login-btn" onclick="login()">Sign In</button>
+    <div class="login-error" id="login-error">Incorrect password</div>
+  </div>
+</div>
+
+<!-- ── MAIN ──────────────────────────────────────────────── -->
+<div id="main-screen">
+  <header>
+    <div class="header-inner">
+      <div class="header-logo">
+        <div class="header-logo-mark">TF</div>
+        Blog Agent
+      </div>
+      <div class="header-links">
+        <a href="/blog.html" target="_blank">View Blog →</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <!-- Topics -->
+    <div>
+      <div class="section-title">📋 Choose a Topic</div>
+      <div class="section-sub">Select a topic to generate a full blog post. Once published it's automatically replaced with a fresh one.</div>
+      <div class="topics-grid" id="topics-grid">
+        <div class="topic-card"><div class="topic-text">Loading topics…</div></div>
+      </div>
+    </div>
+
+    <!-- Generator -->
+    <div id="generator">
+      <div class="gen-header">
+        <h2>✍️ Generated Post</h2>
+        <span class="gen-status status-generating" id="gen-status">⏳ Generating…</span>
+      </div>
+
+      <div class="gen-fields">
+        <div class="field">
+          <label>Title</label>
+          <input type="text" id="gen-title" placeholder="Post title">
+        </div>
+        <div class="field">
+          <label>Excerpt</label>
+          <textarea id="gen-excerpt" placeholder="Brief summary…"></textarea>
+        </div>
+        <div class="field">
+          <label>Category</label>
+          <select id="gen-category">
+            <option>Tips</option>
+            <option>Industry</option>
+            <option>Features</option>
+            <option>Productivity</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Content (HTML)</label>
+          <textarea id="gen-content" placeholder="Post HTML content…"></textarea>
+        </div>
+        <div class="field">
+          <label>📘 Facebook Ad Copy</label>
+          <div class="fb-box" id="gen-facebook"></div>
+        </div>
+        <div class="field">
+          <label>💼 LinkedIn Post</label>
+          <div class="li-box" id="gen-linkedin"></div>
+        </div>
+      </div>
+
+      <div class="gen-actions">
+        <button class="btn-publish" id="publish-btn" onclick="publishPost()" disabled>✓ Publish Post</button>
+        <button class="btn-discard" onclick="discardPost()">✕ Discard</button>
+      </div>
+
+      <!-- Shown after successful publish -->
+      <div id="img-preview">
+        <div class="img-preview-header">🚀 Published! Ready to share</div>
+        <div class="img-preview-body">
+          <img id="gen-img" src="" alt="AI featured image">
+          <div class="share-url-row">
+            <span class="share-url-code" id="share-url-text"></span>
+            <button class="cbtn url" onclick="copyShareUrl()">Copy URL</button>
+          </div>
+          <div class="copy-btn-group">
+            <button class="cbtn fb" onclick="copyFb()">📘 Copy Facebook post</button>
+            <button class="cbtn li" onclick="copyLi()">💼 Copy LinkedIn post</button>
+          </div>
+          <div>
+            <button class="cbtn fb-post" id="fb-post-btn" onclick="postToFacebookPage()">📘 Post to Facebook Page</button>
+          </div>
+          <div id="fb-status"></div>
+        </div>
+      </div>
+
+      <div id="li-status"></div>
+    </div><!-- /generator -->
+
+    <!-- Newsletter -->
+    <div id="nl-section">
+      <div class="section-title" style="margin-bottom:6px">📧 Send Newsletter?</div>
+      <p style="font-size:14px;color:var(--muted);margin-bottom:16px">Send this post to all newsletter subscribers?</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <button class="btn-publish" style="padding:10px 20px;font-size:14px" onclick="sendNewsletter()">Send to Subscribers</button>
+        <button class="btn-discard" style="padding:10px 16px;font-size:14px" onclick="document.getElementById('nl-section').style.display='none'">Skip</button>
+      </div>
+    </div>
+
+    <!-- Published posts -->
+    <div id="published-section">
+      <div class="section-title">📰 Published Posts</div>
+      <div class="pub-list" id="pub-list">
+        <div class="empty-state">Loading…</div>
+      </div>
+    </div>
+
+  </div><!-- /container -->
+</div><!-- /main-screen -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API    = 'https://europe-west1-teamflow-app-54283.cloudfunctions.net';
+const LI_API = 'https://us-central1-teamflow-app-54283.cloudfunctions.net';
+
+let password          = '';
+let selectedTopicIdx  = -1;
+let generatedPost     = null;
+let publishedShareUrl = '';
+let publishedFbText   = '';
+let publishedLiText   = '';
+
+/* ── TOAST ─── */
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  clearTimeout(t._tid);
+  t._tid = setTimeout(() => { t.className = 'toast'; }, 3500);
+}
+
+/* ── LOGIN ─── */
+async function login() {
+  const pwd   = document.getElementById('password-input').value;
+  const errEl = document.getElementById('login-error');
+  errEl.style.display = 'none';
+  try {
+    const r = await fetch(API + '/verifyBlogPassword', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: pwd }),
+    });
+    if (r.ok) {
+      password = pwd;
+      document.getElementById('login-screen').style.display  = 'none';
+      document.getElementById('main-screen').style.display   = 'block';
+      loadTopics();
+      loadPublished();
+    } else {
+      errEl.textContent = 'Incorrect password';
+      errEl.style.display = 'block';
+    }
+  } catch (e) {
+    errEl.textContent = 'Could not reach the server. Try again.';
+    errEl.style.display = 'block';
+  }
+}
+
+/* ── TOPICS ─── */
+async function loadTopics() {
+  const grid = document.getElementById('topics-grid');
+  try {
+    const r    = await fetch(API + '/getBlogTopics');
+    const data = await r.json();
+    const topics     = data.topics     || [];
+    const industries = data.industries || [];
+
+    if (!topics.length) {
+      grid.innerHTML = '<div class="topic-card"><div class="topic-text">No topics found.</div></div>';
+      return;
+    }
+
+    grid.innerHTML = topics.map((t, i) => {
+      const ind   = industries[i] || {};
+      const parts = t.split(': ');
+      const label = parts[0] || t;
+      const sub   = parts.slice(1).join(': ') || '';
+      return `
+        <div class="topic-card" id="topic-${i}">
+          <div style="flex:1;min-width:0">
+            <div style="font-size:14px;font-weight:700;color:var(--navy);margin-bottom:3px;line-height:1.4">${label}</div>
+            ${sub ? `<div style="font-size:12px;color:var(--muted);line-height:1.4">${sub}</div>` : ''}
+          </div>
+          <button class="topic-btn"
+            data-topic="${t.replace(/"/g,'&quot;')}"
+            data-industry-id="${ind.id || ''}"
+            onclick="selectTopic(${i}, this)">Generate</button>
+        </div>`;
+    }).join('');
+  } catch(e) {
+    grid.innerHTML = '<div class="topic-card"><div class="topic-text">Could not load topics.</div></div>';
+  }
+}
+
+async function selectTopic(index, btn) {
+  document.querySelectorAll('.topic-btn').forEach(b => b.disabled = true);
+  document.querySelectorAll('.topic-card').forEach(c => c.classList.remove('selected'));
+  const card = document.getElementById('topic-' + index);
+  if (card) card.classList.add('selected');
+  btn.textContent = 'Generating…';
+
+  selectedTopicIdx = index;
+  const topic      = btn.getAttribute('data-topic');
+  const industryId = btn.getAttribute('data-industry-id');
+
+  const gen = document.getElementById('generator');
+  gen.style.display = 'block';
+  document.getElementById('gen-status').className   = 'gen-status status-generating';
+  document.getElementById('gen-status').textContent  = '⏳ Generating…';
+  document.getElementById('publish-btn').disabled    = true;
+  document.getElementById('li-status').style.display = 'none';
+  document.getElementById('fb-status').style.display = 'none';
+  document.getElementById('img-preview').style.display = 'none';
+  document.getElementById('gen-facebook').textContent = '';
+  document.getElementById('gen-linkedin').textContent = '';
+  gen.scrollIntoView({ behavior: 'smooth' });
+
+  try {
+    const r    = await fetch(API + '/generateBlogContent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ topic, password, industryId }),
+    });
+    const data = await r.json();
+    if (!data.success) throw new Error(data.error || 'Generation failed');
+
+    const post = data.post;
+    generatedPost = post;
+
+    document.getElementById('gen-title').value     = post.title    || '';
+    document.getElementById('gen-excerpt').value   = post.excerpt  || '';
+    document.getElementById('gen-content').value   = post.content  || '';
+    document.getElementById('gen-facebook').textContent = post.facebookPost || '';
+    document.getElementById('gen-linkedin').textContent = post.linkedInPost || '';
+
+    const cat = document.getElementById('gen-category');
+    for (const opt of cat.options) {
+      if (opt.value === post.category) { opt.selected = true; break; }
+    }
+
+    document.getElementById('gen-status').className   = 'gen-status status-ready';
+    document.getElementById('gen-status').textContent  = '✓ Ready to publish';
+    document.getElementById('publish-btn').disabled    = false;
+    btn.textContent = 'Generated ✓';
+  } catch(e) {
+    showToast('Generation failed: ' + e.message, 'error');
+    document.getElementById('gen-status').textContent = '✗ Failed';
+    document.querySelectorAll('.topic-btn').forEach(b => {
+      b.disabled = false;
+      if (!b.textContent.includes('✓')) b.textContent = 'Generate';
+    });
+  }
+}
+
+/* ── PUBLISH ─── */
+async function publishPost() {
+  const slug = generatedPost?.slug ||
+    document.getElementById('gen-title').value
+      .toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+
+  const post = {
+    title:        document.getElementById('gen-title').value.trim(),
+    excerpt:      document.getElementById('gen-excerpt').value.trim(),
+    content:      document.getElementById('gen-content').value.trim(),
+    category:     document.getElementById('gen-category').value,
+    facebookPost: document.getElementById('gen-facebook').textContent.trim(),
+    linkedInPost: document.getElementById('gen-linkedin').textContent.trim(),
+    imagePrompt:  generatedPost?.imagePrompt || '',
+    slug,
+  };
+
+  const publishBtn = document.getElementById('publish-btn');
+  publishBtn.disabled    = true;
+  publishBtn.textContent = '⏳ Publishing…';
+
+  try {
+    const r    = await fetch(API + '/publishBlogPost', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password, post, usedTopicIndex: selectedTopicIdx }),
+    });
+    const data = await r.json();
+    if (!data.success) throw new Error('Publish failed');
+
+    // Share URL goes through blogOg → proper OG card for FB/LinkedIn
+    const shareUrl = `https://www.teamflowapp.io/blog/share/${post.slug}`;
+    publishedShareUrl = shareUrl;
+
+    // Replace placeholder [POST_URL] with the real share URL
+    publishedFbText = post.facebookPost.replace(/\[POST_URL\]/g, shareUrl);
+    publishedLiText = post.linkedInPost.replace(/\[POST_URL\]/g, shareUrl);
+
+    showToast('✓ Post published!', 'success');
+
+    // Show image + share card
+    const preview = document.getElementById('img-preview');
+    preview.style.display = 'block';
+    document.getElementById('share-url-text').textContent = shareUrl;
+
+    // Reset Facebook post button state
+    const fbBtn = document.getElementById('fb-post-btn');
+    fbBtn.disabled    = false;
+    fbBtn.textContent = '📘 Post to Facebook Page';
+    document.getElementById('fb-status').style.display = 'none';
+
+    if (data.imageUrl) {
+      const img = document.getElementById('gen-img');
+      img.src   = data.imageUrl;
+      img.style.display = 'block';
+    }
+    preview.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+    publishBtn.textContent = '✓ Published!';
+
+    // ── Auto-post to LinkedIn ────────────────────────────────────────
+    const liEl = document.getElementById('li-status');
+    liEl.textContent   = '🔗 Posting to LinkedIn…';
+    liEl.className     = '';
+    liEl.style.display = 'block';
+    try {
+      const liRes  = await fetch(LI_API + '/postToLinkedIn', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          password,
+          postId:  data.postId || post.slug,
+          title:   post.title,
+          excerpt: post.excerpt,
+          url:     shareUrl,
+        }),
+      });
+      const liData = await liRes.json();
+      if (liData.success) {
+        liEl.textContent = '✅ Posted to LinkedIn!';
+        liEl.className   = 'li-ok';
+        setTimeout(() => showToast('🔗 Posted to LinkedIn!', 'linkedin'), 400);
+      } else {
+        liEl.textContent = '⚠️ LinkedIn: ' + (liData.error || 'Unknown error');
+        liEl.className   = 'li-err';
+      }
+    } catch(liErr) {
+      liEl.textContent = '⚠️ LinkedIn auto-post skipped (API pending approval)';
+      liEl.className   = 'li-err';
+    }
+    // ────────────────────────────────────────────────────────────────
+
+    document.getElementById('nl-section').style.display = 'block';
+    window._lastPost = post;
+    loadTopics();
+    loadPublished();
+
+  } catch(e) {
+    showToast('Publish failed: ' + e.message, 'error');
+    publishBtn.disabled    = false;
+    publishBtn.textContent = '✓ Publish Post';
+  }
+}
+
+/* ── COPY HELPERS ─── */
+function copyShareUrl() {
+  navigator.clipboard.writeText(publishedShareUrl)
+    .then(() => showToast('✓ Share URL copied!', 'success'))
+    .catch(() => prompt('Copy this link:', publishedShareUrl));
+}
+function copyFb() {
+  navigator.clipboard.writeText(publishedFbText)
+    .then(() => showToast('✓ Facebook post copied!', 'success'))
+    .catch(() => prompt('Copy Facebook post:', publishedFbText));
+}
+function copyLi() {
+  navigator.clipboard.writeText(publishedLiText)
+    .then(() => showToast('✓ LinkedIn post copied!', 'linkedin'))
+    .catch(() => prompt('Copy LinkedIn post:', publishedLiText));
+}
+
+/* ── POST TO FACEBOOK PAGE ─── */
+async function postToFacebookPage() {
+  const post = window._lastPost;
+  if (!post) return;
+
+  const btn      = document.getElementById('fb-post-btn');
+  const statusEl = document.getElementById('fb-status');
+
+  btn.disabled    = true;
+  btn.textContent = '⏳ Posting…';
+  statusEl.textContent   = '📘 Posting to Facebook…';
+  statusEl.className     = '';
+  statusEl.style.display = 'block';
+
+  try {
+    const res = await fetch(API + '/postToFacebook', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        password,
+        post: {
+          title:   post.title,
+          slug:    post.slug,
+          excerpt: post.excerpt,
+        },
+      }),
+    });
+    const data = await res.json();
+    if (data.success) {
+      statusEl.textContent = '✅ Posted to Facebook!';
+      statusEl.className   = 'fb-ok';
+      btn.textContent      = '✅ Posted!';
+      showToast('📘 Posted to Facebook!', 'success');
+    } else {
+      statusEl.textContent = '⚠️ Facebook: ' + (data.error || 'Unknown error');
+      statusEl.className   = 'fb-err';
+      btn.disabled         = false;
+      btn.textContent      = '📘 Post to Facebook Page';
+    }
+  } catch (e) {
+    statusEl.textContent = '⚠️ Post failed: ' + e.message;
+    statusEl.className   = 'fb-err';
+    btn.disabled         = false;
+    btn.textContent      = '📘 Post to Facebook Page';
+  }
+}
+
+/* ── DISCARD ─── */
+function discardPost() {
+  document.getElementById('generator').style.display     = 'none';
+  document.getElementById('img-preview').style.display   = 'none';
+  document.getElementById('li-status').style.display     = 'none';
+  document.getElementById('fb-status').style.display     = 'none';
+  document.getElementById('nl-section').style.display    = 'none';
+  document.querySelectorAll('.topic-card').forEach(c => c.classList.remove('selected'));
+  document.querySelectorAll('.topic-btn').forEach(b => {
+    b.disabled = false;
+    if (!b.textContent.includes('✓')) b.textContent = 'Generate';
+  });
+  const fbBtn = document.getElementById('fb-post-btn');
+  if (fbBtn) { fbBtn.disabled = false; fbBtn.textContent = '📘 Post to Facebook Page'; }
+  generatedPost     = null;
+  selectedTopicIdx  = -1;
+  publishedShareUrl = '';
+  publishedFbText   = '';
+  publishedLiText   = '';
+}
+
+/* ── PUBLISHED LIST ─── */
+async function loadPublished() {
+  const list = document.getElementById('pub-list');
+  try {
+    const r    = await fetch(API + '/getBlogPosts');
+    const data = await r.json();
+    const posts = data.posts || [];
+    if (!posts.length) {
+      list.innerHTML = '<div class="empty-state">No posts published yet.</div>';
+      return;
+    }
+    list.innerHTML = posts.map(p => `
+      <div class="pub-item">
+        <div style="min-width:0">
+          <div class="pub-item-title">${p.title}</div>
+          <div class="pub-item-meta">${new Date(p.publishedAt).toLocaleDateString('en-GB')} · ${p.category}</div>
+        </div>
+        <a class="pub-item-link" href="https://www.teamflowapp.io/blog/share/${encodeURIComponent(p.slug)}" target="_blank">View →</a>
+      </div>`).join('');
+  } catch(e) {
+    list.innerHTML = '<div class="empty-state">Could not load posts.</div>';
+  }
+}
+
+/* ── NEWSLETTER ─── */
+async function sendNewsletter() {
+  if (!window._lastPost) return;
+  try {
+    const r    = await fetch(API + '/sendNewsletter', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password, post: window._lastPost }),
+    });
+    const data = await r.json();
+    if (data.success) {
+      showToast('📧 Newsletter sent to ' + (data.sent || '?') + ' subscribers!', 'success');
+      document.getElementById('nl-section').style.display = 'none';
+    } else throw new Error('Failed');
+  } catch(e) {
+    showToast('Newsletter send failed', 'error');
+  }
+}
+
+/* ── INIT ─── */
+document.getElementById('password-input').focus();
+</script>
+</body>
+</html>
